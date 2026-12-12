@@ -323,6 +323,7 @@ window.DEMO_WORKOUTS = function () {
       ],
     ],
   };
+  const STALL = new Set(['Lateral Raise (Dumbbell)', 'Skullcrusher (Barbell)']);
   const DAYS = [
     ['Upper A', 0],
     ['Lower A', 1],
@@ -347,7 +348,10 @@ window.DEMO_WORKOUTS = function () {
       if (t0 > end) continue;
       const exercises = PLAN[title].map(([names, base, gain, step, nsets], i) => {
         const name = names[Math.max(0, ['fr', 'en', 'es', 'de', 'it', 'pt'].indexOf(I18N.lang))];
-        const prog = Math.sqrt(wk / (WEEKS - 1)); /* progression rapide puis plus lente */
+        /* progression rapide puis plus lente ; quelques exercices plafonnent, pour montrer la stagnation */
+        const prog = STALL.has(names[1])
+          ? Math.min(1, wk / (WEEKS * 0.5))
+          : Math.sqrt(wk / (WEEKS - 1));
         let w = base + gain * prog + noise(step * 0.6);
         if (deload) w *= 0.85;
         w = Math.max(step, Math.round(w / step) * step);
@@ -385,4 +389,53 @@ window.DEMO_WORKOUTS = function () {
     }
   }
   return out;
+};
+
+/* Groupes musculaires et matériel des exercices de la démo (format des modèles Hevy),
+   et poids de corps fictif qui baisse doucement. */
+window.DEMO_EXTRA = function () {
+  const M = {
+    'Bench Press (Barbell)': ['chest', ['triceps', 'shoulders'], 'barbell'],
+    'Bent Over Row (Barbell)': ['upper_back', ['lats', 'biceps'], 'barbell'],
+    'Shoulder Press (Dumbbell)': ['shoulders', ['triceps'], 'dumbbell'],
+    'Lat Pulldown (Cable)': ['lats', ['upper_back', 'biceps'], 'machine'],
+    'Bicep Curl (Dumbbell)': ['biceps', [], 'dumbbell'],
+    'Triceps Pushdown (Cable)': ['triceps', [], 'machine'],
+    'Squat (Barbell)': ['quadriceps', ['glutes', 'hamstrings'], 'barbell'],
+    'Romanian Deadlift (Barbell)': ['hamstrings', ['glutes', 'lower_back'], 'barbell'],
+    'Leg Press (Machine)': ['quadriceps', ['glutes'], 'machine'],
+    'Seated Leg Curl (Machine)': ['hamstrings', [], 'machine'],
+    'Standing Calf Raise (Machine)': ['calves', [], 'machine'],
+    'Incline Bench Press (Dumbbell)': ['chest', ['shoulders', 'triceps'], 'dumbbell'],
+    'Seated Row (Machine)': ['upper_back', ['lats', 'biceps'], 'machine'],
+    'Lateral Raise (Dumbbell)': ['shoulders', [], 'dumbbell'],
+    'Close Grip Lat Pulldown (Cable)': ['lats', ['upper_back', 'biceps'], 'machine'],
+    'Hammer Curl (Dumbbell)': ['biceps', ['forearms'], 'dumbbell'],
+    'Skullcrusher (Barbell)': ['triceps', [], 'barbell'],
+    'Deadlift (Barbell)': ['glutes', ['hamstrings', 'lower_back', 'traps'], 'barbell'],
+    'Hack Squat (Machine)': ['quadriceps', ['glutes'], 'machine'],
+    'Bulgarian Split Squat (Dumbbell)': ['quadriceps', ['glutes', 'hamstrings'], 'dumbbell'],
+    'Leg Extension (Machine)': ['quadriceps', [], 'machine'],
+    'Cable Crunch (Cable)': ['abdominals', [], 'machine'],
+  };
+  const templates = {};
+  Object.entries(M).forEach(([name, [m, m2, eq]]) => {
+    templates['demo-' + name] = {
+      id: 'demo-' + name,
+      primary_muscle_group: m,
+      secondary_muscle_groups: m2,
+      equipment: eq,
+    };
+  });
+  const bw = [];
+  const d = new Date();
+  for (let i = 0; i < 20; i++) {
+    const t = new Date(d);
+    t.setDate(d.getDate() - (19 - i) * 14);
+    bw.push({
+      date: t.toISOString().slice(0, 10),
+      weight_kg: Math.round((84 - i * 0.25) * 10) / 10,
+    });
+  }
+  return { templates, bw };
 };

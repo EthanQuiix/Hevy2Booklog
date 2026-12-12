@@ -10,13 +10,15 @@ window.HEVY = (function () {
   const K_KEY = 'carnet.hevy.key',
     K_DATA = 'carnet.hevy.data',
     K_UNIT = 'carnet.unit';
-  const MIN_SEANCES = 8; /* un exercice apparaît s'il a au moins 8 séances (abaissé pour les petits historiques) */
 
   /* Erreur avec un code, traduit par js/app.js (textes dans js/i18n.js, clés err.*) */
   const fail = (code, extra) => Object.assign(new Error(code), { code }, extra);
 
-  /* Convertit les séances Hevy (format de l'API) en données de la page. */
-  function hevyBuild(workouts, minSessions) {
+  /* Convertit les séances Hevy (format de l'API) en données de la page.
+     extra.templates : modèles d'exercices Hevy (groupes musculaires, matériel)
+     extra.bw : mesures de poids de corps Hevy ({ date, weight_kg }) */
+  function hevyBuild(workouts, extra) {
+    extra = extra || {};
     const pad = (n) => String(n).padStart(2, '0');
     const day = (iso) => {
       const t = new Date(iso);
@@ -87,23 +89,34 @@ window.HEVY = (function () {
           s,
           t: title,
         };
-        if (!byEx.has(k)) byEx.set(k, { title: x.title, rows: [] });
+        if (!byEx.has(k)) byEx.set(k, { title: x.title, tpl: k, rows: [] });
         const B = byEx.get(k);
         B.title = x.title;
         B.rows.push(row);
       });
     });
-    /* seuil : 8 séances si ça laisse au moins 5 exercices, sinon on montre tout */
-    let min = minSessions || 1;
-    if ([...byEx.values()].filter((B) => B.rows.length >= min).length < 5) min = 1;
-    const ex = {};
+    /* Tous les exercices sont gardés ; js/app.js choisit lesquels afficher dans la liste. */
+    const ex = {},
+      meta = {},
+      tpls = extra.templates || {};
     byEx.forEach((B) => {
-      if (B.rows.length < min) return;
       let name = B.title;
       while (ex[name]) name += ' ';
       ex[name] = B.rows;
+      const T = tpls[B.tpl];
+      if (T)
+        meta[name] = {
+          m: txt(T.primary_muscle_group),
+          m2: (T.secondary_muscle_groups || []).map(txt),
+          eq: txt(T.equipment),
+        };
     });
-    return { ex, sess };
+    /* poids de corps : [[date, kg], …] dans l'ordre chronologique */
+    const bw = (extra.bw || [])
+      .filter((b) => b && b.date && num(b.weight_kg) > 0)
+      .map((b) => [String(b.date).slice(0, 10), num(b.weight_kg)])
+      .sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    return { ex, sess, meta, bw };
   }
 
   /* Stockage : la clé et les données vont au même endroit, selon le choix « Se souvenir ». */
@@ -161,6 +174,39 @@ window.HEVY = (function () {
     const seen = new Set();
     return all.filter((w) => w && !seen.has(w.id) && seen.add(w.id));
   }
+  /* Modèles d'exercices (groupe musculaire, matériel) : quelques pages de 100.
+     Facultatif : en cas d'échec, la page marche sans le graphique par muscle. */
+  async function fetchTemplates(key) {
+    const map = {};
+    try {
+      let page = 1,
+        total = 1;
+      do {
+        const r = await get(key, `/exercise_templates?page=${page}&pageSize=100`);
+        total = r.page_count || 1;
+        (r.exercise_templates || []).forEach((t) => t && t.id && (map[t.id] = t));
+      } while (++page <= total && page <= 50);
+    } catch (e) {
+      if (e.auth) throw e;
+    }
+    return map;
+  }
+  /* Mesures de poids de corps, facultatives elles aussi */
+  async function fetchBodyweight(key) {
+    const out = [];
+    try {
+      let page = 1,
+        total = 1;
+      do {
+        const r = await get(key, `/body_measurements?page=${page}&pageSize=10`);
+        total = r.page_count || 1;
+        out.push(...(r.body_measurements || []));
+      } while (++page <= total && page <= 100);
+    } catch (e) {
+      if (e.auth) throw e;
+    }
+    return out;
+  }
   function cached() {
     try {
       const x = JSON.parse(read(K_DATA));
@@ -179,7 +225,9 @@ window.HEVY = (function () {
     } catch (e) {
       if (e.auth) throw e;
     }
-    const data = hevyBuild(await fetchAll(key, onProgress), MIN_SEANCES);
+    const workouts = await fetchAll(key, onProgress);
+    const [templates, bw] = await Promise.all([fetchTemplates(key), fetchBodyweight(key)]);
+    const data = hevyBuild(workouts, { templates, bw });
     if (!data.sess.length) throw fail('empty');
     data.at = new Date().toISOString();
     data.unit = unit;

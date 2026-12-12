@@ -18,7 +18,7 @@
 
   /* Source des données : celles synchronisées depuis Hevy (dans ce navigateur) ou la démo fictive. */
   const CACHED = HEVY.cached();
-  const D = CACHED || HEVY.build(DEMO_WORKOUTS(), 8);
+  const D = CACHED || HEVY.build(DEMO_WORKOUTS(), DEMO_EXTRA());
   const IS_DEMO = !CACHED;
   /* Unité d'affichage : choix explicite, sinon celle du profil Hevy, sinon kg. Les données sont toujours en kg. */
   const UNIT = HEVY.getUnit() || (CACHED && CACHED.unit) || I18N.defaultUnit;
@@ -37,7 +37,10 @@
     D.sess.forEach((x) => {
       x.v = Math.round(x.v * F);
     });
+    (D.bw || []).forEach((b) => (b[1] = c(b[1])));
   }
+  const META = D.meta || {}; /* groupes musculaires et matériel, par exercice (synchros récentes) */
+  const BW = D.bw || []; /* poids de corps [[date, poids], …] */
   const EX = D.ex,
     SESS = D.sess;
   /* Les textes viennent de Hevy : on les échappe toujours avant de les insérer dans la page. */
@@ -86,13 +89,39 @@
     cavo: 'cable',
     macchina: 'machine',
   };
+  /* Matériel tel que Hevy le range (une poulie y est une « machine ») : utilisé si le nom n'en dit rien */
+  const EQ_HEVY = {
+    barbell: 'barbell',
+    dumbbell: 'dumbbell',
+    machine: 'machine',
+    kettlebell: 'kettlebell',
+    plate: 'plate',
+    resistance_band: 'band',
+    suspension: 'suspension',
+  };
   function split(name) {
     const m = name.match(/^(.*?)\s*\((.*?)\)\s*$/);
-    if (!m) return { base: name, eq: '' };
+    if (!m) {
+      const k = EQ_HEVY[META[name] && META[name].eq];
+      return { base: name.trim(), eq: k ? tr('eq.' + k) : '' };
+    }
     const k = EQ[m[2].split(' ')[0].toLowerCase()];
     return { base: m[1], eq: k ? tr('eq.' + k) : m[2] };
   }
-  const names = Object.keys(EX).sort((a, b) => EX[b].length - EX[a].length);
+  /* Exercices de la liste : 8 séances ou plus, ou tous si ça en laisse moins de 5 */
+  const MIN_SEANCES = 8;
+  const ALL = Object.keys(EX).sort((a, b) => EX[b].length - EX[a].length);
+  const names =
+    ALL.filter((n) => EX[n].length >= MIN_SEANCES).length >= 5
+      ? ALL.filter((n) => EX[n].length >= MIN_SEANCES)
+      : ALL;
+  /* Poids de corps connu le plus proche avant une date (sinon la première mesure) */
+  function bwAt(d) {
+    if (!BW.length) return null;
+    let v = BW[0][1];
+    for (const [bd, kg] of BW) if (bd <= d) v = kg;
+    return v;
+  }
   const el = (id) => document.getElementById(id);
   const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
   const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
@@ -332,6 +361,27 @@
     drawChart();
   });
 
+  /* Force relative : niveau ÷ poids de corps (si Hevy connaît ton poids) */
+  function rel(v, d) {
+    const b = bwAt(d);
+    return b ? `<br>${tr('kpi.relative', { v: fr.format(Math.round((v / b) * 100) / 100) })}` : '';
+  }
+  /* Charges cibles : charge pour n répétitions d'après le 1RM estimé (formule d'Epley inversée) */
+  function renderTargets(orm) {
+    const box = el('targets');
+    box.hidden = !orm;
+    if (!orm) return;
+    const step = UNIT === 'lb' ? 1 : 0.5;
+    const load = (n) => Math.round((n === 1 ? orm : orm / (1 + n / 30)) / step) * step;
+    el('targetNote').textContent = tr('target.note', { v: fr.format(orm) + ' ' + UNIT });
+    el('targetList').innerHTML = [1, 3, 5, 8, 10, 12]
+      .map(
+        (n) =>
+          `<div class="tg"><span>${n === 1 ? '1RM' : tr('target.reps', { n })}</span><b>${fr.format(load(n))}<small>${UNIT}</small></b></div>`
+      )
+      .join('');
+  }
+
   /* Panneau principal */
   function renderMain() {
     const R = EX[cur],
@@ -355,7 +405,7 @@
     if (P.pct != null) {
       const up = P.pct >= 0;
       k.push(
-        `<div class="kpi"><div class="eyebrow">${tr('kpi.current')}</div><div class="v">${fr.format(P.b)}${unit}</div><div class="s"><span class="${up ? 'up' : 'down'}">${up ? '▲ +' : '▼ '}${fr.format(P.pct)}${PCT}</span> ${tr('kpi.vsStart', { v: fr.format(P.a) + ' ' + UNIT })}</div></div>`
+        `<div class="kpi"><div class="eyebrow">${tr('kpi.current')}</div><div class="v">${fr.format(P.b)}${unit}</div><div class="s"><span class="${up ? 'up' : 'down'}">${up ? '▲ +' : '▼ '}${fr.format(P.pct)}${PCT}</span> ${tr('kpi.vsStart', { v: fr.format(P.a) + ' ' + UNIT })}${rel(P.b, R[R.length - 1].d)}</div></div>`
       );
     }
     k.push(
@@ -365,6 +415,7 @@
       `<div class="kpi"><div class="eyebrow">${tr('kpi.volume')}</div><div class="v">${fr.format(tonnes)}<small>${BIG.u}</small></div><div class="s">${tr('kpi.sets', { n: fr0.format(nsets) })}${rp.length ? ' · ' + tr('kpi.rpe', { v: fr.format(avg(rp)) }) : ''}</div></div>`
     );
     el('kpis').innerHTML = k.join('');
+    renderTargets(hasE && P.b ? P.b : null);
 
     const eBtn = document.querySelector('#metric [data-m="e"]');
     eBtn.hidden = !hasE;
@@ -689,4 +740,40 @@
 
   renderList();
   renderMain();
+
+  /* Contexte partagé avec js/insights.js (tendances, muscles, records) et js/share.js (bilan, CSV) */
+  window.CARNET = {
+    D,
+    EX,
+    SESS,
+    META,
+    BW,
+    ALL,
+    names,
+    PROG,
+    UNIT,
+    BIG,
+    PCT,
+    IS_DEMO,
+    LOC,
+    tr,
+    fr,
+    fr0,
+    fmtD,
+    fmtS,
+    esc,
+    split,
+    el,
+    sum,
+    avg,
+    bwAt,
+    open: (n) => {
+      select(n);
+      el('exhead').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+  };
+
+  /* Appli installable et utilisable hors ligne (fichier sw.js), seulement en ligne (pas en file://) */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
+    navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

@@ -6,13 +6,17 @@
     <title>Training Log</title>
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src https://api.hevyapp.com; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob:; connect-src https://api.hevyapp.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
       content="Your Hevy stats, made clear: progress, personal records, consistency. Everything runs in your browser; no data is collected."
     />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#2d56f5" />
+    <link rel="icon" href="icons/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="css/fonts.css" />
     <link rel="stylesheet" href="css/style.css" />
   </head>
@@ -51,7 +55,13 @@
             <a class="howto" href="#privacy" data-i18n="sync.privacyLink"></a>
           </div>
         </div>
-        <div class="stats" id="stats"></div>
+        <div class="side-top">
+          <div class="stats" id="stats"></div>
+          <div class="tools">
+            <button class="btn" id="shareBtn" type="button" data-i18n="tools.share"></button>
+            <button class="btn" id="csvBtn" type="button" data-i18n="tools.csv"></button>
+          </div>
+        </div>
       </header>
 
       <section class="panel">
@@ -70,6 +80,32 @@
         <div class="cal-scroll">
           <svg id="cal" role="img" data-i18n-attr="aria-label:cal.aria"></svg>
         </div>
+      </section>
+
+      <section class="duo">
+        <div class="panel">
+          <div class="panel-h">
+            <h2 data-i18n="trend.title"></h2>
+            <span class="note" data-i18n="trend.compare"></span>
+          </div>
+          <div class="compare" id="compare"></div>
+          <div class="weeks" id="weeks"></div>
+          <div class="weeks-axis note" id="weeksAxis"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h">
+            <h2 data-i18n="pr.title"></h2>
+          </div>
+          <div class="records" id="records"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h">
+          <h2 data-i18n="muscle.title"></h2>
+        </div>
+        <div class="note" style="margin: -4px 0 12px" data-i18n="muscle.note"></div>
+        <div class="muscles" id="muscles"></div>
       </section>
 
       <section class="lab">
@@ -108,6 +144,13 @@
         <div class="main">
           <div class="ex-head" id="exhead"></div>
           <div class="kpis" id="kpis"></div>
+          <div class="panel targets" id="targets" hidden>
+            <div class="panel-h">
+              <h3 data-i18n="target.title"></h3>
+              <span class="note" id="targetNote"></span>
+            </div>
+            <div class="tgs" id="targetList"></div>
+          </div>
 
           <div class="panel">
             <div class="controls">
@@ -156,6 +199,14 @@
         <div class="rank" id="rank"></div>
       </section>
 
+      <section class="panel">
+        <div class="panel-h">
+          <h2 data-i18n="stall.title"></h2>
+        </div>
+        <div class="note" style="margin: -4px 0 12px" data-i18n="stall.note"></div>
+        <div class="stalls" id="stalls"></div>
+      </section>
+
       <section class="panel privacy" id="privacy">
         <h2 data-i18n="privacy.title"></h2>
         <ul>
@@ -198,9 +249,21 @@
       </form>
     </dialog>
 
+    <dialog class="key share" id="shareDlg">
+      <h3 data-i18n="share.title"></h3>
+      <p data-i18n="share.note"></p>
+      <img id="shareImg" alt="" />
+      <div class="acts">
+        <button class="btn" type="button" id="shareClose" data-i18n="share.close"></button>
+        <a class="btn primary" id="shareDl" data-i18n="share.download"></a>
+      </div>
+    </dialog>
+
     <script src="js/i18n.js"></script>
     <script src="js/hevy.js"></script>
     <script src="js/demo.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/insights.js"></script>
+    <script src="js/share.js"></script>
   </body>
 </html>
