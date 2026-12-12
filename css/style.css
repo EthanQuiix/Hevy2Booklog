@@ -696,6 +696,277 @@ dialog.key a,
   text-align: right;
 }
 
+/* En-tête : chiffres et outils */
+.side-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Deux panneaux côte à côte */
+.duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+/* Comparaison des 4 dernières semaines */
+.compare {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.cmp {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.cmp b {
+  font-family: var(--f-display);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.cmp span,
+.cmp small {
+  font-family: var(--f-data);
+  font-size: 11px;
+  color: var(--muted);
+}
+.cmp span.up,
+.cmp span.down {
+  font-size: 12px;
+  font-weight: 500;
+}
+.cmp span.up {
+  color: var(--good);
+}
+.cmp span.down {
+  color: var(--bad);
+}
+
+/* Volume par semaine */
+.weeks {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 220px;
+}
+.wk {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 4px;
+}
+.wk:hover {
+  background: var(--surface2);
+}
+.wk i {
+  display: block;
+  width: 100%;
+  border-radius: 4px 4px 2px 2px;
+  background: color-mix(in srgb, var(--accent) 55%, var(--surface2));
+}
+.wk.now i {
+  background: var(--accent);
+}
+.weeks-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+/* Records récents et exercices qui stagnent */
+.records,
+.stalls {
+  display: grid;
+  gap: 2px;
+}
+.stalls {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 6px;
+}
+.rec,
+.st {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+.st {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  background: var(--surface2);
+  padding: 10px 12px;
+}
+.rec:hover,
+.st:hover {
+  background: var(--surface2);
+}
+.st:hover {
+  outline: 1px solid var(--accent);
+}
+.rec .dt,
+.rec small,
+.st small {
+  font-family: var(--f-data);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.rec .nm,
+.rec .val {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rec .nm b,
+.st b {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rec .val {
+  text-align: right;
+  font-family: var(--f-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--pr);
+  white-space: nowrap;
+}
+
+/* Séries par muscle */
+.muscles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 6px 32px;
+}
+.mu {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 40px;
+  gap: 10px;
+  align-items: center;
+  padding: 3px 0;
+}
+.mu .nm {
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mu .track {
+  position: relative;
+  height: 12px;
+  background: var(--surface2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.mu .track em {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--good) 22%, transparent);
+}
+.mu .track i {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+}
+.mu.low .track i {
+  background: color-mix(in srgb, var(--accent) 45%, var(--surface2));
+}
+.mu.high .track i {
+  background: var(--pr);
+}
+.mu b {
+  font-family: var(--f-data);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: right;
+}
+
+/* Charges cibles */
+.targets {
+  padding: 14px 16px;
+}
+.targets .panel-h {
+  margin-bottom: 10px;
+}
+.targets h3 {
+  font-size: 20px;
+  text-transform: uppercase;
+}
+.tgs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.tg {
+  background: var(--surface2);
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+}
+.tg span {
+  font-family: var(--f-data);
+  font-size: 11px;
+  color: var(--muted);
+}
+.tg b {
+  font-family: var(--f-display);
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tg b small {
+  font-size: 13px;
+  color: var(--muted);
+  margin-left: 2px;
+}
+
+/* Fenêtre du bilan */
+dialog.share {
+  max-width: 520px;
+}
+dialog.share img {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #0a0d13;
+}
+a.btn {
+  text-decoration: none;
+}
+
 .foot {
   font-family: var(--f-data);
   font-size: 11.5px;
@@ -703,8 +974,15 @@ dialog.key a,
 }
 
 @media (max-width: 900px) {
-  .lab {
+  .lab,
+  .duo {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .tgs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .compare b {
+    font-size: 24px;
   }
   .side {
     position: static;
