@@ -1,297 +1,242 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carnet de séances</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src https://api.hevyapp.com; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
-<meta name="description" content="Tes statistiques Hevy en clair : progression, records, régularité. Tout se passe dans ton navigateur, aucune donnée collectée.">
-<style>
-/* Polices hébergées ici (licence SIL OFL, voir fonts/) : aucune requête vers Google. */
-@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Barlow-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Barlow-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/Barlow-500-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/Barlow-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/Barlow-600-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/Barlow-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/BarlowCondensed-500-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/BarlowCondensed-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/BarlowCondensed-600-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/BarlowCondensed-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/BarlowCondensed-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/BarlowCondensed-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/IBMPlexMono-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/IBMPlexMono-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/IBMPlexMono-500-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/IBMPlexMono-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-/* Concept : carnet d'entraînement. Bandeau de chiffres, calendrier de régularité, puis un atelier par exercice (liste à gauche, courbe + séries à droite). */
-:root{
-  --bg:#f2f4f8; --surface:#ffffff; --surface2:#e8ecf3; --ink:#141a26; --muted:#5a6578; --line:#d9dfe9;
-  --accent:#2d56f5; --accent-soft:#dfe6ff; --pr:#e8481f; --good:#14915f; --bad:#c2372f;
-  --f-display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
-  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-data:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0a0d13; --surface:#121722; --surface2:#1a2130; --ink:#eef1f8; --muted:#8e9ab0; --line:#232c3e;
-  --accent:#7d97ff; --accent-soft:#1d2848; --pr:#ff7b57; --good:#3ecf94; --bad:#ff7b72; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0a0d13; --surface:#121722; --surface2:#1a2130; --ink:#eef1f8; --muted:#8e9ab0; --line:#232c3e;
-  --accent:#7d97ff; --accent-soft:#1d2848; --pr:#ff7b57; --good:#3ecf94; --bad:#ff7b72; color-scheme:dark}
-
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
-  padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
-h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;letter-spacing:.01em;text-wrap:balance}
-.eyebrow{font-family:var(--f-data);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.num{font-family:var(--f-data);font-variant-numeric:tabular-nums}
-
-/* En-tête */
-.top{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between}
-h1{font-size:clamp(44px,7vw,84px);line-height:.92;text-transform:uppercase}
-h1 span{color:var(--accent)}
-.sync{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:14px}
-.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:9px;cursor:pointer}
-.btn:hover{border-color:var(--accent)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn:disabled{opacity:.6;cursor:progress}
-.btn.icon{padding:8px 10px}
-.sync .note.err{color:var(--bad)}
-.spin{display:inline-block}
-.busy .spin{animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-dialog.key{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:22px;max-width:440px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
-dialog.key::backdrop{background:rgba(10,13,19,.55)}
-dialog.key h3{font-size:24px;text-transform:uppercase;margin-bottom:8px}
-dialog.key p{margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--muted)}
-dialog.key .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
-dialog.key .acts .forget{margin-right:auto}
-.remember{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}
-dialog.key .warn{font-size:13px;color:var(--muted);border-left:3px solid var(--pr);padding-left:10px;margin-top:12px}
-dialog.key a,.privacy a{color:var(--accent)}
-.privacy ul{margin:6px 0 0;padding-left:20px;line-height:1.55;font-size:15px}
-.privacy li{margin:4px 0}
-.privacy li b{color:var(--ink)}
-.howto{font-family:var(--f-data);font-size:11.5px;color:var(--accent)}
-.stats{display:flex;flex-wrap:wrap;gap:12px 36px}
-.stat b{display:block;font-family:var(--f-display);font-size:38px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
-.stat span{font-family:var(--f-data);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
-.panel-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin-bottom:14px}
-.panel-h h2{font-size:26px;text-transform:uppercase}
-
-/* Calendrier */
-.cal-scroll{overflow-x:auto;padding-bottom:6px}
-#cal{display:block}
-#cal text{fill:var(--muted);font-family:var(--f-data);font-size:10px}
-.legend{display:flex;align-items:center;gap:6px;font-family:var(--f-data);font-size:11px;color:var(--muted)}
-.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
-
-/* Atelier */
-.lab{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}
-.side{padding:14px;display:flex;flex-direction:column;gap:10px;position:sticky;top:12px;max-height:calc(100vh - 24px);min-height:0}
-.search{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit}
-.search::placeholder{color:var(--muted)}
-.sortbar{display:flex;gap:6px}
-.sortbar select{flex:1;min-width:0;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:13.5px}
-.sortbar button{flex:none;width:40px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-family:var(--f-data);font-size:15px;cursor:pointer}
-.sortbar button:hover{border-color:var(--accent)}
-.rank-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.list{overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin:0 -6px;padding:0 6px;min-height:0}
-.item{display:grid;grid-template-columns:minmax(0,1fr) 64px 54px;align-items:center;gap:8px;text-align:left;width:100%;
-  padding:9px 10px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--ink);cursor:pointer;font:inherit}
-.item:hover{background:var(--surface2)}
-.item[aria-current="true"]{background:var(--accent-soft);border-color:var(--accent)}
-.item .nm{min-width:0}
-.item .nm b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .nm small{font-family:var(--f-data);font-size:10.5px;color:var(--muted);letter-spacing:.04em}
-.item svg{width:64px;height:24px;display:block}
-.item .dl{font-family:var(--f-data);font-size:12px;text-align:right}
-.up{color:var(--good)} .down{color:var(--bad)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-
-.main{display:flex;flex-direction:column;gap:20px;min-width:0}
-.ex-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
-.ex-head h2{font-size:clamp(30px,4.4vw,48px);text-transform:uppercase;line-height:1}
-.tag{font-family:var(--f-data);font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);color:var(--muted);padding:3px 8px;border-radius:99px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.kpi .v{font-family:var(--f-display);font-weight:600;font-size:40px;line-height:1.05;font-variant-numeric:tabular-nums}
-.kpi .v small{font-size:18px;color:var(--muted);font-weight:500;margin-left:3px}
-.kpi .s{font-family:var(--f-data);font-size:12px;color:var(--muted)}
-.kpi.hl{border-color:var(--pr)}
-.kpi.hl .eyebrow{color:var(--pr)}
-
-.controls{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between}
-.seg{display:inline-flex;background:var(--surface2);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
-.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:500;font-size:13.5px;padding:7px 13px;border-radius:8px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
-.chart-box{position:relative}
-#chart{display:block;width:100%;height:auto;touch-action:pan-y}
-.axis text{fill:var(--muted);font-family:var(--f-data);font-size:11px}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.4;min-width:150px;max-width:230px;z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-.tip b{font-family:var(--f-display);font-size:24px;font-weight:600;display:block;line-height:1.1}
-.tip .d{font-family:var(--f-data);font-size:11px;opacity:.7}
-.tip .pr{color:var(--pr);font-family:var(--f-data);font-size:11px;font-weight:500}
-.note{font-family:var(--f-data);font-size:11.5px;color:var(--muted)}
-.pr-dot{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid var(--pr);margin-right:5px;vertical-align:-1px}
-
-/* Historique */
-.hist{display:flex;flex-direction:column}
-.row{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
-.row:first-child{border-top:0}
-.row .dt{font-family:var(--f-data);font-size:12px;color:var(--muted)}
-.row .dt em{display:block;font-style:normal;color:var(--ink);font-size:12.5px}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chip{font-family:var(--f-data);font-size:12px;background:var(--surface2);border-radius:6px;padding:3px 7px}
-.chip.top{background:var(--accent-soft);color:var(--accent);font-weight:500}
-.row .rp{font-family:var(--f-data);font-size:12px;text-align:right;color:var(--muted)}
-
-/* Classement */
-.rank{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 32px}
-.rk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 54px;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;width:100%}
-.rk:hover{background:var(--surface2)}
-.rk .nm{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar{height:9px;background:var(--surface2);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
-.rk .pc{font-family:var(--f-data);font-size:12px;text-align:right}
-
-.foot{font-family:var(--f-data);font-size:11.5px;color:var(--muted)}
-
-@media (max-width:900px){
-  .lab{grid-template-columns:minmax(0,1fr)}
-  .side{position:static;max-height:none}
-  .list{max-height:300px}
-  .row{grid-template-columns:84px minmax(0,1fr)}
-  .row .rp{display:none}
-}
-@media (prefers-reduced-motion:no-preference){
-  .kpi,.item,.rk{transition:background .15s,border-color .15s}
-}
-</style>
-
-<div class="wrap">
-  <header class="top">
-    <div>
-      <div class="eyebrow" id="period"></div>
-      <h1>Carnet de <span>séances</span></h1>
-      <div class="sync">
-        <button class="btn primary" id="syncBtn" type="button"><span class="spin" aria-hidden="true">↻</span> Synchroniser Hevy</button>
-        <button class="btn icon" id="keyBtn" type="button" aria-label="Clé API Hevy" title="Clé API Hevy">⚙</button>
-        <div class="seg" id="unit" role="group" aria-label="Unité de poids"><button data-u="kg" type="button">kg</button><button data-u="lb" type="button">lb</button></div>
-        <span class="note" id="syncMsg" role="status" aria-live="polite"></span>
-        <a class="howto" href="#vie-privee">Tes données restent chez toi →</a>
-      </div>
-    </div>
-    <div class="stats" id="stats"></div>
-  </header>
-
-  <section class="panel">
-    <div class="panel-h">
-      <h2>Régularité</h2>
-      <div class="legend"><span>moins</span><i style="background:var(--surface2)"></i><i style="background:color-mix(in srgb,var(--accent) 30%,var(--surface2))"></i><i style="background:color-mix(in srgb,var(--accent) 55%,var(--surface2))"></i><i style="background:color-mix(in srgb,var(--accent) 80%,var(--surface2))"></i><i style="background:var(--accent)"></i><span>plus de tonnage</span></div>
-    </div>
-    <div class="cal-scroll"><svg id="cal" role="img" aria-label="Calendrier des séances par jour"></svg></div>
-  </section>
-
-  <section class="lab">
-    <aside class="panel side">
-      <div class="eyebrow">Exercices · <span id="nex"></span></div>
-      <input class="search" id="q" type="search" placeholder="Rechercher un exercice" aria-label="Rechercher un exercice">
-      <div class="sortbar">
-        <select id="sort" aria-label="Trier les exercices">
-          <option value="freq">Plus pratiqués</option>
-          <option value="prog">Progression (%)</option>
-          <option value="best">Record (kg)</option>
-          <option value="vol">Volume total</option>
-          <option value="recent">Dernière séance</option>
-          <option value="name">Nom (A–Z)</option>
-        </select>
-        <button id="dir" type="button" aria-label="Inverser l'ordre" title="Inverser l'ordre">↓</button>
-      </div>
-      <div class="list" id="list"></div>
-    </aside>
-
-    <div class="main">
-      <div class="ex-head" id="exhead"></div>
-      <div class="kpis" id="kpis"></div>
-
-      <div class="panel">
-        <div class="controls">
-          <div class="seg" id="metric" role="group" aria-label="Mesure">
-            <button data-m="e" aria-pressed="true">1RM estimé</button>
-            <button data-m="w" aria-pressed="false">Charge max</button>
-            <button data-m="v" aria-pressed="false">Volume</button>
-            <button data-m="p" aria-pressed="false">RPE</button>
-          </div>
-          <div class="seg" id="range" role="group" aria-label="Période">
-            <button data-r="0" aria-pressed="true">Tout</button>
-            <button data-r="180" aria-pressed="false">6 mois</button>
-            <button data-r="90" aria-pressed="false">3 mois</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Carnet de séances</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src https://api.hevyapp.com; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Tes statistiques Hevy en clair : progression, records, régularité. Tout se passe dans ton navigateur, aucune donnée collectée."
+    />
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div>
+          <div class="eyebrow" id="period"></div>
+          <h1>
+            Carnet de
+            <span>séances</span>
+          </h1>
+          <div class="sync">
+            <button class="btn primary" id="syncBtn" type="button">
+              <span class="spin" aria-hidden="true">↻</span>
+              Synchroniser Hevy
+            </button>
+            <button
+              class="btn icon"
+              id="keyBtn"
+              type="button"
+              aria-label="Clé API Hevy"
+              title="Clé API Hevy"
+            >
+              ⚙
+            </button>
+            <div class="seg" id="unit" role="group" aria-label="Unité de poids">
+              <button data-u="kg" type="button">kg</button>
+              <button data-u="lb" type="button">lb</button>
+            </div>
+            <span class="note" id="syncMsg" role="status" aria-live="polite"></span>
+            <a class="howto" href="#vie-privee">Tes données restent chez toi →</a>
           </div>
         </div>
-        <div class="chart-box" style="margin-top:14px">
-          <svg id="chart" role="img"></svg>
-          <div class="tip" id="tip" hidden></div>
+        <div class="stats" id="stats"></div>
+      </header>
+
+      <section class="panel">
+        <div class="panel-h">
+          <h2>Régularité</h2>
+          <div class="legend">
+            <span>moins</span>
+            <i style="background: var(--surface2)"></i>
+            <i style="background: color-mix(in srgb, var(--accent) 30%, var(--surface2))"></i>
+            <i style="background: color-mix(in srgb, var(--accent) 55%, var(--surface2))"></i>
+            <i style="background: color-mix(in srgb, var(--accent) 80%, var(--surface2))"></i>
+            <i style="background: var(--accent)"></i>
+            <span>plus de tonnage</span>
+          </div>
         </div>
-        <div class="note" id="chartnote" style="margin-top:8px"></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-h"><h3 style="font-size:22px;text-transform:uppercase">Dernières séances</h3><span class="note">séries de travail · en bleu : la plus lourde</span></div>
-        <div class="hist" id="hist"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-h">
-      <h2>Progression par exercice</h2>
-      <div class="rank-tools">
-        <div class="seg" id="rsort" role="group" aria-label="Trier le classement">
-          <button data-k="desc" aria-pressed="true">Plus forte hausse</button>
-          <button data-k="asc" aria-pressed="false">Plus faible</button>
-          <button data-k="freq" aria-pressed="false">Plus pratiqués</button>
-          <button data-k="name" aria-pressed="false">A–Z</button>
+        <div class="cal-scroll">
+          <svg id="cal" role="img" aria-label="Calendrier des séances par jour"></svg>
         </div>
+      </section>
+
+      <section class="lab">
+        <aside class="panel side">
+          <div class="eyebrow">
+            Exercices ·
+            <span id="nex"></span>
+          </div>
+          <input
+            class="search"
+            id="q"
+            type="search"
+            placeholder="Rechercher un exercice"
+            aria-label="Rechercher un exercice"
+          />
+          <div class="sortbar">
+            <select id="sort" aria-label="Trier les exercices">
+              <option value="freq">Plus pratiqués</option>
+              <option value="prog">Progression (%)</option>
+              <option value="best">Record (kg)</option>
+              <option value="vol">Volume total</option>
+              <option value="recent">Dernière séance</option>
+              <option value="name">Nom (A–Z)</option>
+            </select>
+            <button id="dir" type="button" aria-label="Inverser l'ordre" title="Inverser l'ordre">
+              ↓
+            </button>
+          </div>
+          <div class="list" id="list"></div>
+        </aside>
+
+        <div class="main">
+          <div class="ex-head" id="exhead"></div>
+          <div class="kpis" id="kpis"></div>
+
+          <div class="panel">
+            <div class="controls">
+              <div class="seg" id="metric" role="group" aria-label="Mesure">
+                <button data-m="e" aria-pressed="true">1RM estimé</button>
+                <button data-m="w" aria-pressed="false">Charge max</button>
+                <button data-m="v" aria-pressed="false">Volume</button>
+                <button data-m="p" aria-pressed="false">RPE</button>
+              </div>
+              <div class="seg" id="range" role="group" aria-label="Période">
+                <button data-r="0" aria-pressed="true">Tout</button>
+                <button data-r="180" aria-pressed="false">6 mois</button>
+                <button data-r="90" aria-pressed="false">3 mois</button>
+              </div>
+            </div>
+            <div class="chart-box" style="margin-top: 14px">
+              <svg id="chart" role="img"></svg>
+              <div class="tip" id="tip" hidden></div>
+            </div>
+            <div class="note" id="chartnote" style="margin-top: 8px"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-h">
+              <h3 style="font-size: 22px; text-transform: uppercase">Dernières séances</h3>
+              <span class="note">séries de travail · en bleu : la plus lourde</span>
+            </div>
+            <div class="hist" id="hist"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h">
+          <h2>Progression par exercice</h2>
+          <div class="rank-tools">
+            <div class="seg" id="rsort" role="group" aria-label="Trier le classement">
+              <button data-k="desc" aria-pressed="true">Plus forte hausse</button>
+              <button data-k="asc" aria-pressed="false">Plus faible</button>
+              <button data-k="freq" aria-pressed="false">Plus pratiqués</button>
+              <button data-k="name" aria-pressed="false">A–Z</button>
+            </div>
+          </div>
+        </div>
+        <div class="note" style="margin: -4px 0 12px">
+          évolution du 1RM estimé (3 premières vs 3 dernières séances) · exercices avec 12 séances
+          ou plus
+        </div>
+        <div class="rank" id="rank"></div>
+      </section>
+
+      <section class="panel privacy" id="vie-privee">
+        <h2>Tes données restent chez toi</h2>
+        <ul>
+          <li>
+            <b>Tout se passe dans ton navigateur.</b>
+            Pas de serveur, pas de compte, pas de cookies, pas de statistiques de visite.
+          </li>
+          <li>
+            <b>Un seul site contacté : api.hevyapp.com</b>
+            , pour lire tes séances avec ta clé. Le navigateur bloque toute autre connexion (règle
+            Content-Security-Policy, visible dans le code source).
+          </li>
+          <li>
+            <b>Ta clé et tes séances restent sur cet appareil</b>
+            , effacées à la fermeture de l'onglet sauf si tu coches « Se souvenir ». Le bouton ⚙ → «
+            Tout effacer » les supprime.
+          </li>
+          <li>
+            <b>La page ne fait que lire.</b>
+            La clé Hevy permet aussi de modifier un compte : par prudence, tu peux la régénérer dans
+            Hevy après usage.
+          </li>
+          <li>
+            <b>Code ouvert</b>
+            sur
+            <a
+              href="https://github.com/EthanQuiix/carnet-seances"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+            : tu peux le relire, ou le télécharger et l'utiliser chez toi.
+          </li>
+          <li>
+            Comme pour tout site, l'hébergeur (GitHub Pages) voit passer les adresses IP des
+            visiteurs ; l'auteur de la page n'y a pas accès.
+          </li>
+        </ul>
+      </section>
+
+      <div class="foot">
+        Outil non officiel, sans lien avec Hevy. 1RM estimé avec la formule d'Epley (poids × (1 +
+        reps / 30)), séries de 1 à 12 reps. Échauffements exclus. Ces valeurs sont des estimations,
+        pas des maxima testés.
       </div>
     </div>
-    <div class="note" style="margin:-4px 0 12px">évolution du 1RM estimé (3 premières vs 3 dernières séances) · exercices avec 12 séances ou plus</div>
-    <div class="rank" id="rank"></div>
-  </section>
 
-  <section class="panel privacy" id="vie-privee">
-    <h2>Tes données restent chez toi</h2>
-    <ul>
-      <li><b>Tout se passe dans ton navigateur.</b> Pas de serveur, pas de compte, pas de cookies, pas de statistiques de visite.</li>
-      <li><b>Un seul site contacté : api.hevyapp.com</b>, pour lire tes séances avec ta clé. Le navigateur bloque toute autre connexion (règle Content-Security-Policy, visible dans le code source).</li>
-      <li><b>Ta clé et tes séances restent sur cet appareil</b>, effacées à la fermeture de l'onglet sauf si tu coches « Se souvenir ». Le bouton ⚙ → « Tout effacer » les supprime.</li>
-      <li><b>La page ne fait que lire.</b> La clé Hevy permet aussi de modifier un compte : par prudence, tu peux la régénérer dans Hevy après usage.</li>
-      <li><b>Code ouvert</b> sur <a href="https://github.com/EthanQuiix/carnet-seances" target="_blank" rel="noopener noreferrer">GitHub</a> : tu peux le relire, ou le télécharger et l'utiliser chez toi.</li>
-      <li>Comme pour tout site, l'hébergeur (GitHub Pages) voit passer les adresses IP des visiteurs ; l'auteur de la page n'y a pas accès.</li>
-    </ul>
-  </section>
+    <dialog class="key" id="keyDlg">
+      <form method="dialog" id="keyForm">
+        <h3>Clé API Hevy</h3>
+        <p>
+          Dans l'appli Hevy (abonnement Pro requis) : Paramètres → Developer. La clé ne quitte ton
+          appareil que pour être envoyée à api.hevyapp.com.
+        </p>
+        <input
+          class="search"
+          id="keyIn"
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+          aria-label="Clé API Hevy"
+          required
+        />
+        <label class="remember">
+          <input type="checkbox" id="keyRemember" />
+          Se souvenir de la clé et des séances sur cet appareil
+        </label>
+        <p class="warn">
+          Sans cette case, tout est effacé à la fermeture de l'onglet. La clé Hevy permet aussi de
+          modifier ton compte : cette page ne fait que lire, mais tu peux régénérer ta clé dans Hevy
+          après usage.
+        </p>
+        <div class="acts">
+          <button class="btn forget" id="keyForget" type="button" value="forget">
+            Tout effacer
+          </button>
+          <button class="btn" type="button" value="cancel" id="keyCancel">Annuler</button>
+          <button class="btn primary" type="submit" value="ok">Enregistrer et synchroniser</button>
+        </div>
+      </form>
+    </dialog>
 
-  <div class="foot">Outil non officiel, sans lien avec Hevy. 1RM estimé avec la formule d'Epley (poids × (1 + reps / 30)), séries de 1 à 12 reps. Échauffements exclus. Ces valeurs sont des estimations, pas des maxima testés.</div>
-</div>
-
-<dialog class="key" id="keyDlg">
-  <form method="dialog" id="keyForm">
-    <h3>Clé API Hevy</h3>
-    <p>Dans l'appli Hevy (abonnement Pro requis) : Paramètres → Developer. La clé ne quitte ton appareil que pour être envoyée à api.hevyapp.com.</p>
-    <input class="search" id="keyIn" type="password" autocomplete="off" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" aria-label="Clé API Hevy" required>
-    <label class="remember"><input type="checkbox" id="keyRemember"> Se souvenir de la clé et des séances sur cet appareil</label>
-    <p class="warn">Sans cette case, tout est effacé à la fermeture de l'onglet. La clé Hevy permet aussi de modifier ton compte : cette page ne fait que lire, mais tu peux régénérer ta clé dans Hevy après usage.</p>
-    <div class="acts">
-      <button class="btn forget" id="keyForget" type="button" value="forget">Tout effacer</button>
-      <button class="btn" type="button" value="cancel" id="keyCancel">Annuler</button>
-      <button class="btn primary" type="submit" value="ok">Enregistrer et synchroniser</button>
-    </div>
-  </form>
-</dialog>
-
-<script src="js/hevy.js"></script>
-<script src="js/demo.js"></script>
-<script src="js/app.js"></script>
+    <script src="js/hevy.js"></script>
+    <script src="js/demo.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

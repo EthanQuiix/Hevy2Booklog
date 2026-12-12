@@ -1,37 +1,82 @@
-# Carnet de séances
+<h1 align="center">Carnet de séances</h1>
 
-Tes statistiques de musculation Hevy en clair : progression par exercice (1RM estimé, charge, volume, RPE), records, régularité, classement des progressions.
+<p align="center">
+  <b>Tes statistiques Hevy en clair : progression, records et régularité.</b><br>
+  Tout est calculé dans ton navigateur. Aucune donnée n'est collectée.
+</p>
 
-**Outil non officiel, sans lien avec Hevy.** L'API Hevy est réservée aux abonnés Pro.
+<p align="center">
+  <a href="https://ethanquiix.github.io/carnet-seances/"><b>Ouvrir le carnet →</b></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/apercu-sombre.png">
+    <img src="docs/apercu-clair.png" alt="Aperçu du carnet : chiffres clés, calendrier de régularité, liste des exercices et courbe de progression" width="900">
+  </picture>
+</p>
+
+> Outil non officiel, sans lien avec Hevy. La synchronisation utilise l'API publique de Hevy, réservée aux abonnés **Hevy Pro**.
+
+---
+
+## Ce que tu y trouves
+
+| | |
+|---|---|
+| **Chiffres clés** | séances, tonnage total, séries, heures, fréquence par semaine |
+| **Régularité** | un calendrier de toutes tes séances, coloré selon le tonnage |
+| **Progression par exercice** | 1RM estimé, charge max, volume ou RPE dans le temps, avec moyenne glissante et records |
+| **Dernières séances** | le détail des séries, la plus lourde mise en avant |
+| **Classement** | les exercices qui progressent le plus, et ceux qui stagnent |
+| **kg ou lb** | l'unité de ton profil Hevy, modifiable en un clic |
+| **Clair ou sombre** | selon les réglages de ton appareil, sur ordinateur comme sur mobile |
 
 ## Utilisation
 
-1. Ouvre la page. Sans clé, elle affiche une démo avec des séances fictives.
-2. Récupère ta clé API dans l'appli Hevy : Paramètres → Developer.
-3. Clique sur **Synchroniser Hevy** et colle ta clé.
+1. **Ouvre le carnet.** Sans clé, il affiche une démo avec des séances fictives.
+2. **Récupère ta clé API** dans l'appli Hevy : *Paramètres → Developer*.
+3. **Clique sur « Synchroniser Hevy »** et colle ta clé. En quelques secondes, le carnet affiche tes propres séances.
 
-## Vie privée
+Pour mettre à jour plus tard, il suffit de cliquer à nouveau sur « Synchroniser Hevy ».
 
-- Tout se passe dans ton navigateur : pas de serveur, pas de compte, pas de cookies, pas de statistiques de visite.
-- La page ne contacte qu'un seul site, `api.hevyapp.com`, et seulement en lecture (requêtes `GET`). La règle `Content-Security-Policy` de `index.html` interdit au navigateur toute autre connexion, y compris vers des polices ou des scripts externes.
-- La clé et les séances restent sur ton appareil : dans `sessionStorage` (effacées à la fermeture de l'onglet), ou dans `localStorage` si tu coches « Se souvenir ». Le bouton ⚙ → « Tout effacer » les supprime.
-- La clé Hevy permet aussi de modifier un compte. Cette page ne fait que lire, mais tu peux régénérer ta clé dans Hevy après usage.
-- Comme pour tout site, l'hébergeur (GitHub Pages) voit passer les adresses IP des visiteurs dans ses journaux. L'auteur de la page n'y a pas accès.
+## Tes données restent chez toi
 
-## Utiliser sa propre copie
+- **Pas de serveur.** La page est un simple fichier statique : pas de compte, pas de cookies, pas de statistiques de visite.
+- **Un seul site contacté : `api.hevyapp.com`**, et seulement en lecture. La règle [`Content-Security-Policy`](index.html) de la page interdit au navigateur toute autre connexion. Même les polices sont hébergées ici, et non chez Google.
+- **La clé et les séances restent sur ton appareil.** Par défaut, elles sont effacées à la fermeture de l'onglet. Coche « Se souvenir » pour les garder ; « Tout effacer » (bouton ⚙) les supprime.
+- **Bon à savoir :** une clé Hevy permet aussi de *modifier* un compte. Ce carnet ne fait que lire, mais tu peux régénérer ta clé dans Hevy après usage.
+- Comme pour tout site, l'hébergeur (GitHub Pages) voit passer les adresses IP des visiteurs. L'auteur du carnet n'y a pas accès.
 
-Le site est statique, sans dépendance ni étape de build. Télécharge le dépôt (Code → Download ZIP) et ouvre `index.html` dans ton navigateur, ou héberge-le sur ton propre GitHub Pages.
+Le code est court et sans dépendance : tu peux le relire en quelques minutes pour le vérifier.
 
-## Fichiers
+## Héberger sa propre copie
 
-- `index.html` : la page et sa mise en forme.
-- `js/hevy.js` : appel de l'API Hevy, conversion des séances, stockage local.
-- `js/app.js` : tableaux de bord et graphiques (SVG, sans bibliothèque).
-- `js/demo.js` : génération des séances fictives de la démo.
-- `fonts/` : polices Barlow et IBM Plex Mono, hébergées ici (licence SIL Open Font License, voir les fichiers `OFL-*.txt`).
+Aucune installation ni étape de build :
 
-## Calculs
+- **En local** : télécharge le dépôt (*Code → Download ZIP*) et ouvre `index.html` dans ton navigateur.
+- **En ligne** : fais un fork, puis active GitHub Pages (*Settings → Pages → Deploy from a branch → `main`*).
 
-- 1RM estimé : formule d'Epley, `poids × (1 + reps / 30)`, sur les séries de 1 à 12 répétitions. Ce sont des estimations, pas des maxima testés.
-- Les échauffements et les séries sans charge sont exclus.
-- Un exercice apparaît à partir de 8 séances, ou dès la première pour les petits historiques.
+## Organisation du code
+
+```
+index.html        la page (structure et règle de sécurité)
+css/style.css     la mise en forme, thèmes clair et sombre
+css/fonts.css     les polices hébergées localement
+js/hevy.js        lecture de l'API Hevy, conversion des séances, stockage local
+js/app.js         chiffres, calendrier, graphiques (SVG, sans bibliothèque)
+js/demo.js        séances fictives de la démo
+fonts/            Barlow et IBM Plex Mono (licence SIL Open Font License)
+docs/             captures d'écran du README
+```
+
+## Comment sont faits les calculs
+
+- **1RM estimé** : formule d'Epley, `poids × (1 + répétitions / 30)`, sur les séries de 1 à 12 répétitions. C'est une estimation, pas un maximum testé.
+- **Progression** : moyenne des 3 dernières séances comparée aux 3 premières.
+- Les **échauffements** et les séries **sans charge** sont exclus.
+- Un exercice apparaît à partir de **8 séances**, ou dès la première pour les petits historiques.
+
+## Licence
+
+Code sous licence [MIT](LICENSE). Polices sous licence SIL Open Font License (voir [`fonts/`](fonts)).
