@@ -10,14 +10,19 @@
      7. Classement des progressions
      8. Bouton de synchronisation Hevy et réglages */
 (function () {
+  /* Langue : textes, dates et nombres (js/i18n.js) */
+  const tr = I18N.t,
+    LOC = I18N.locale,
+    PCT = I18N.lang === 'fr' ? ' %' : '%';
+  I18N.apply();
+
   /* Source des données : celles synchronisées depuis Hevy (dans ce navigateur) ou la démo fictive. */
   const CACHED = HEVY.cached();
   const D = CACHED || HEVY.build(DEMO_WORKOUTS(), 8);
   const IS_DEMO = !CACHED;
   /* Unité d'affichage : choix explicite, sinon celle du profil Hevy, sinon kg. Les données sont toujours en kg. */
-  const UNIT = HEVY.getUnit() || (CACHED && CACHED.unit) || 'kg';
-  const BIG =
-    UNIT === 'lb' ? { u: 'k lb', l: 'milliers de lb soulevés' } : { u: 't', l: 'tonnes soulevées' };
+  const UNIT = HEVY.getUnit() || (CACHED && CACHED.unit) || I18N.defaultUnit;
+  const BIG = UNIT === 'lb' ? { u: 'k lb', l: tr('stats.klb') } : { u: 't', l: tr('stats.tonnes') };
   if (UNIT === 'lb') {
     const F = 2.20462262,
       c = (x) => (x == null ? x : Math.round(x * F * 10) / 10);
@@ -41,32 +46,51 @@
       /[&<>"']/g,
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
     );
-  const fr = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
-  const fr0 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+  const fr = new Intl.NumberFormat(LOC, { maximumFractionDigits: 1 });
+  const fr0 = new Intl.NumberFormat(LOC, { maximumFractionDigits: 0 });
   const fmtD = (d) =>
-    new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', {
+    new Date(d + 'T12:00:00').toLocaleDateString(LOC, {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
     });
   const fmtS = (d) =>
-    new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-  const fmtM = (d) => new Date(d).toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' });
+    new Date(d + 'T12:00:00').toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
+  const fmtM = (d) => new Date(d).toLocaleDateString(LOC, { month: 'short', year: '2-digit' });
+  /* Matériel entre parenthèses dans le nom Hevy (« Squat (Barbell) », « Squat (Barre) »…), traduit dans la langue de la page */
   const EQ = {
-    Barbell: 'Barre',
-    Machine: 'Machine',
-    Cable: 'Poulie',
-    Dumbbell: 'Haltères',
-    Weighted: 'Lesté',
-    Haltère: 'Haltères',
-    Haltères: 'Haltères',
-    Barre: 'Barre',
-    Poulie: 'Poulie',
+    /* en */ barbell: 'barbell',
+    dumbbell: 'dumbbell',
+    cable: 'cable',
+    machine: 'machine',
+    weighted: 'weighted',
+    /* fr */ barre: 'barbell',
+    haltère: 'dumbbell',
+    haltères: 'dumbbell',
+    poulie: 'cable',
+    lesté: 'weighted',
+    /* es / pt */ barra: 'barbell',
+    mancuerna: 'dumbbell',
+    polea: 'cable',
+    máquina: 'machine',
+    halter: 'dumbbell',
+    polia: 'cable',
+    /* de */ langhantel: 'barbell',
+    kurzhantel: 'dumbbell',
+    kabelzug: 'cable',
+    kabel: 'cable',
+    maschine: 'machine',
+    /* it */ bilanciere: 'barbell',
+    manubrio: 'dumbbell',
+    manubri: 'dumbbell',
+    cavo: 'cable',
+    macchina: 'machine',
   };
   function split(name) {
     const m = name.match(/^(.*?)\s*\((.*?)\)\s*$/);
     if (!m) return { base: name, eq: '' };
-    return { base: m[1], eq: EQ[m[2].split(' ')[0]] || m[2] };
+    const k = EQ[m[2].split(' ')[0].toLowerCase()];
+    return { base: m[1], eq: k ? tr('eq.' + k) : m[2] };
   }
   const names = Object.keys(EX).sort((a, b) => EX[b].length - EX[a].length);
   const el = (id) => document.getElementById(id);
@@ -100,11 +124,11 @@
       ) / 60;
     const weeks = (new Date(last) - new Date(first)) / 6048e5;
     const items = [
-      [SESS.length, 'séances'],
+      [SESS.length, tr('stats.sessions')],
       [fr0.format(ton), BIG.l],
-      [fr0.format(sets), 'séries'],
-      [fr0.format(hrs), 'heures'],
-      [fr.format(SESS.length / weeks), 'séances / sem.'],
+      [fr0.format(sets), tr('stats.sets')],
+      [fr0.format(hrs), tr('stats.hours')],
+      [fr.format(SESS.length / weeks), tr('stats.perWeek')],
     ];
     el('stats').innerHTML = items
       .map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`)
@@ -140,9 +164,11 @@
     ];
     let out = '',
       lastMonth = -1;
-    ['L', '', 'M', '', 'V', '', ''].forEach((t, i) => {
-      if (t) out += `<text x="0" y="${T + i * (C + G) + C - 2}">${t}</text>`;
-    });
+    tr('cal.days')
+      .split(',')
+      .forEach((t, i) => {
+        if (t) out += `<text x="0" y="${T + i * (C + G) + C - 2}">${t}</text>`;
+      });
     for (let w = 0; w < weeks; w++) {
       for (let d = 0; d < 7; d++) {
         const dt = new Date(start);
@@ -160,13 +186,13 @@
           lv = 1 + th.filter((t) => v > t).length;
           if (lv > 4) lv = 4;
         }
-        out += `<rect x="${L + w * (C + G)}" y="${T + d * (C + G)}" width="${C}" height="${C}" rx="3" fill="${fills[lv]}"><title>${fmtD(k)}${v ? ' · ' + fr0.format(v) + ' ' + UNIT + ' soulevés' : ' · repos'}</title></rect>`;
+        out += `<rect x="${L + w * (C + G)}" y="${T + d * (C + G)}" width="${C}" height="${C}" rx="3" fill="${fills[lv]}"><title>${fmtD(k)} · ${v ? tr('cal.lifted', { v: fr0.format(v), u: UNIT }) : tr('cal.rest')}</title></rect>`;
       }
       const m0 = new Date(start);
       m0.setDate(start.getDate() + w * 7);
       if (m0.getMonth() !== lastMonth && m0 <= new Date(SESS[SESS.length - 1].d)) {
         lastMonth = m0.getMonth();
-        out += `<text x="${L + w * (C + G)}" y="10">${m0.toLocaleDateString('fr-FR', { month: 'short' })}</text>`;
+        out += `<text x="${L + w * (C + G)}" y="10">${m0.toLocaleDateString(LOC, { month: 'short' })}</text>`;
       }
     }
     svg.innerHTML = out;
@@ -216,9 +242,9 @@
     if (key === 'vol') return `${fr.format(S.vol / 1000)} ${BIG.u}`;
     if (key === 'recent') {
       const j = Math.round((REF - new Date(S.recent + 'T12:00:00')) / 864e5);
-      return j <= 0 ? "aujourd'hui" : j === 1 ? 'hier' : `il y a ${j} j`;
+      return j <= 0 ? tr('ago.today') : j === 1 ? tr('ago.yesterday') : tr('ago.days', { n: j });
     }
-    return `${S.freq} séances`;
+    return tr('list.nSessions', { n: S.freq });
   }
   function sortNames(arr, key, dir) {
     return arr.slice().sort((a, b) => {
@@ -249,7 +275,7 @@
       })
       .join('');
     el('list').innerHTML =
-      html || '<div class="note" style="padding:10px">Aucun exercice trouvé.</div>';
+      html || `<div class="note" style="padding:10px">${tr('list.empty')}</div>`;
   }
   function syncDir() {
     el('dir').textContent = sortDir < 0 ? '↓' : '↑';
@@ -312,7 +338,7 @@
       s = split(cur),
       P = PROG[cur];
     el('exhead').innerHTML =
-      `<h2>${esc(s.base)}</h2>${s.eq ? `<span class="tag">${esc(s.eq)}</span>` : ''}<span class="note">${R.length} séances · ${fmtS(R[0].d)} ${R[0].d.slice(0, 4)} → ${fmtS(R[R.length - 1].d)} ${R[R.length - 1].d.slice(0, 4)}</span>`;
+      `<h2>${esc(s.base)}</h2>${s.eq ? `<span class="tag">${esc(s.eq)}</span>` : ''}<span class="note">${tr('ex.range', { n: R.length, from: fmtD(R[0].d), to: fmtD(R[R.length - 1].d) })}</span>`;
 
     const hasE = R.some((r) => r.e != null);
     const best = R.filter((r) => r.e != null).reduce((a, b) => (!a || b.e > a.e ? b : a), null);
@@ -324,19 +350,19 @@
     const k = [];
     if (hasE && best)
       k.push(
-        `<div class="kpi hl"><div class="eyebrow">Record 1RM estimé</div><div class="v">${fr.format(best.e)}${unit}</div><div class="s">${fr.format(best.w)} × ${best.r} · ${fmtD(best.d)}</div></div>`
+        `<div class="kpi hl"><div class="eyebrow">${tr('kpi.best')}</div><div class="v">${fr.format(best.e)}${unit}</div><div class="s">${fr.format(best.w)} × ${best.r} · ${fmtD(best.d)}</div></div>`
       );
     if (P.pct != null) {
       const up = P.pct >= 0;
       k.push(
-        `<div class="kpi"><div class="eyebrow">Niveau actuel</div><div class="v">${fr.format(P.b)}${unit}</div><div class="s"><span class="${up ? 'up' : 'down'}">${up ? '▲ +' : '▼ '}${fr.format(P.pct)} %</span> vs début (${fr.format(P.a)} ${UNIT})</div></div>`
+        `<div class="kpi"><div class="eyebrow">${tr('kpi.current')}</div><div class="v">${fr.format(P.b)}${unit}</div><div class="s"><span class="${up ? 'up' : 'down'}">${up ? '▲ +' : '▼ '}${fr.format(P.pct)}${PCT}</span> ${tr('kpi.vsStart', { v: fr.format(P.a) + ' ' + UNIT })}</div></div>`
       );
     }
     k.push(
-      `<div class="kpi"><div class="eyebrow">Charge la plus lourde</div><div class="v">${fr.format(heavy.w)}${unit}</div><div class="s">× ${heavy.r} reps · ${fmtD(heavy.d)}</div></div>`
+      `<div class="kpi"><div class="eyebrow">${tr('kpi.heaviest')}</div><div class="v">${fr.format(heavy.w)}${unit}</div><div class="s">${tr('kpi.reps', { n: heavy.r })} · ${fmtD(heavy.d)}</div></div>`
     );
     k.push(
-      `<div class="kpi"><div class="eyebrow">Volume cumulé</div><div class="v">${fr.format(tonnes)}<small>${BIG.u}</small></div><div class="s">${fr0.format(nsets)} séries${rp.length ? ' · RPE moyen ' + fr.format(avg(rp)) : ''}</div></div>`
+      `<div class="kpi"><div class="eyebrow">${tr('kpi.volume')}</div><div class="v">${fr.format(tonnes)}<small>${BIG.u}</small></div><div class="s">${tr('kpi.sets', { n: fr0.format(nsets) })}${rp.length ? ' · ' + tr('kpi.rpe', { v: fr.format(avg(rp)) }) : ''}</div></div>`
     );
     el('kpis').innerHTML = k.join('');
 
@@ -351,7 +377,7 @@
       .map((r) => {
         const mx = Math.max(...r.s.map((x) => x[0]));
         const topIdx = r.s.findIndex((x) => x[0] === mx);
-        return `<div class="row"><div class="dt"><em>${fmtS(r.d)} ${r.d.slice(0, 4)}</em>${esc(r.t)}</div><div class="chips">${r.s.map((x, i) => `<span class="chip${i === topIdx ? ' top' : ''}">${fr.format(x[0])} × ${x[1]}</span>`).join('')}</div><div class="rp">${r.p != null ? 'RPE ' + fr.format(r.p) : ''}</div></div>`;
+        return `<div class="row"><div class="dt"><em>${fmtD(r.d)}</em>${esc(r.t)}</div><div class="chips">${r.s.map((x, i) => `<span class="chip${i === topIdx ? ' top' : ''}">${fr.format(x[0])} × ${x[1]}</span>`).join('')}</div><div class="rp">${r.p != null ? 'RPE ' + fr.format(r.p) : ''}</div></div>`;
       })
       .join('');
     drawChart();
@@ -359,10 +385,10 @@
 
   /* Graphique */
   const LABELS = {
-    e: ['1RM estimé', UNIT],
-    w: ['Charge max', UNIT],
-    v: ['Volume', UNIT],
-    p: ['RPE moyen', ''],
+    e: [tr('metric.e'), UNIT],
+    w: [tr('metric.w'), UNIT],
+    v: [tr('metric.v'), UNIT],
+    p: [tr('metric.pLong'), ''],
   };
   function niceTicks(mn, mx, n) {
     const span = mx - mn || 1,
@@ -396,7 +422,7 @@
     }
     PTS = rows.map((r) => ({ t: new Date(r.d + 'T12:00:00').getTime(), y: r[metric], r }));
     if (PTS.length < 2) {
-      svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--muted)" font-family="var(--f-data)" font-size="12">Pas assez de séances sur cette période.</text>`;
+      svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--muted)" font-family="var(--f-data)" font-size="12">${tr('chart.few')}</text>`;
       el('chartnote').textContent = '';
       return;
     }
@@ -472,10 +498,13 @@
     o += `<g id="xh" hidden><line id="xl" y1="${m.t}" y2="${H - m.b}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><circle id="xc" r="6" fill="none" stroke="var(--ink)" stroke-width="2"/></g>`;
     o += `<rect id="ov" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/>`;
     svg.innerHTML = o;
-    svg.setAttribute('aria-label', `${LABELS[metric][0]} de ${split(cur).base} dans le temps`);
+    svg.setAttribute(
+      'aria-label',
+      tr('chart.aria', { metric: LABELS[metric][0], name: split(cur).base })
+    );
     el('chartnote').innerHTML =
-      (metric !== 'p' ? `<span class="pr-dot"></span>nouveau record (${nPR}) · ` : '') +
-      `ligne épaisse : moyenne glissante sur ${w} séances · ${LABELS[metric][0]}${LABELS[metric][1] ? ' en ' + LABELS[metric][1] : ''}`;
+      (metric !== 'p' ? `<span class="pr-dot"></span>${tr('chart.records', { n: nPR })} · ` : '') +
+      `${tr('chart.avg', { n: w })} · ${LABELS[metric][0]}${LABELS[metric][1] ? tr('chart.in', { u: LABELS[metric][1] }) : ''}`;
 
     const ov = svg.querySelector('#ov'),
       xh = svg.querySelector('#xh'),
@@ -501,7 +530,7 @@
       xc.setAttribute('cx', p.x);
       xc.setAttribute('cy', p.py);
       const val = metric === 'p' ? fr.format(p.y) : fr.format(p.y) + ' ' + UNIT;
-      tip.innerHTML = `<span class="d">${fmtD(r.d)} · ${esc(r.t)}</span><b>${val}</b>${p.pr ? '<span class="pr">● nouveau record</span><br>' : ''}série lourde ${fr.format(r.w)} × ${r.r}<br>${r.n} séries · ${fr0.format(r.v)} ${UNIT}${r.p != null ? ' · RPE ' + fr.format(r.p) : ''}`;
+      tip.innerHTML = `<span class="d">${fmtD(r.d)} · ${esc(r.t)}</span><b>${val}</b>${p.pr ? `<span class="pr">${tr('tip.record')}</span><br>` : ''}${tr('tip.heavy', { w: fr.format(r.w), r: r.r })}<br>${tr('tip.sets', { n: r.n })} · ${fr0.format(r.v)} ${UNIT}${r.p != null ? ' · RPE ' + fr.format(r.p) : ''}`;
       tip.hidden = false;
       const tw = tip.offsetWidth,
         bw = box.clientWidth,
@@ -574,9 +603,26 @@
     if (CACHED) {
       const at = new Date(CACHED.at);
       say(
-        `Tes données Hevy · synchro le ${at.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} à ${at.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}${HEVY.remembered() ? '' : ' · effacées à la fermeture de l’onglet'}`
+        tr('sync.synced', {
+          date: at.toLocaleDateString(LOC, { day: 'numeric', month: 'short' }),
+          time: at.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }),
+        }) + (HEVY.remembered() ? '' : tr('sync.tabOnly'))
       );
-    } else say('Démo avec des séances fictives · synchronise Hevy pour voir les tiennes');
+    } else say(tr('sync.demo'));
+    /* langue */
+    const langSel = el('lang');
+    Object.entries(I18N.names).forEach(([code, label]) => {
+      const o = document.createElement('option');
+      o.value = code;
+      o.lang = code;
+      o.textContent = label;
+      o.selected = code === I18N.lang;
+      langSel.append(o);
+    });
+    langSel.addEventListener('change', () => {
+      I18N.setLang(langSel.value);
+      location.reload();
+    });
     /* unité */
     document.querySelectorAll('#unit button').forEach((b) => {
       b.setAttribute('aria-pressed', b.dataset.u === UNIT);
@@ -590,7 +636,7 @@
     function askKey() {
       input.value = '';
       input.placeholder = HEVY.getKey()
-        ? 'Clé déjà saisie · en saisir une autre'
+        ? tr('key.placeholderSaved')
         : 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx';
       el('keyRemember').checked = HEVY.remembered();
       el('keyForget').hidden = !HEVY.getKey() && !CACHED;
@@ -604,22 +650,24 @@
       }
       btn.disabled = true;
       btn.classList.add('busy');
-      say('Connexion à Hevy…');
+      say(tr('sync.connecting'));
       try {
-        const data = await HEVY.sync((n, t) => say(`Lecture des séances Hevy… ${n}/${t}`));
-        say(`${data.sess.length} séances récupérées · mise à jour de la page…`);
+        const data = await HEVY.sync((n, total) => say(tr('sync.reading', { n, total })));
+        say(tr('sync.done', { n: data.sess.length }));
         location.reload();
       } catch (e) {
         btn.disabled = false;
         btn.classList.remove('busy');
+        /* js/hevy.js signale ses erreurs par un code, traduit ici */
+        const text = e.code
+          ? tr('err.' + e.code, e.vars)
+          : e instanceof TypeError
+            ? tr('err.network')
+            : e.message;
         if (e.auth) {
-          say(e.message + ' Vérifie ta clé.', true);
+          say(text + tr('sync.checkKey'), true);
           askKey();
-        } else
-          say(
-            e instanceof TypeError ? 'Impossible de joindre Hevy (connexion ?).' : e.message,
-            true
-          );
+        } else say(text, true);
       }
     }
     btn.addEventListener('click', run);

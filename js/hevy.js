@@ -12,6 +12,9 @@ window.HEVY = (function () {
     K_UNIT = 'carnet.unit';
   const MIN_SEANCES = 8; /* un exercice apparaît s'il a au moins 8 séances (abaissé pour les petits historiques) */
 
+  /* Erreur avec un code, traduit par js/app.js (textes dans js/i18n.js, clés err.*) */
+  const fail = (code, extra) => Object.assign(new Error(code), { code }, extra);
+
   /* Convertit les séances Hevy (format de l'API) en données de la page. */
   function hevyBuild(workouts, minSessions) {
     const pad = (n) => String(n).padStart(2, '0');
@@ -38,7 +41,7 @@ window.HEVY = (function () {
       sess = [];
     W.forEach((w) => {
       const d = day(w.start_time),
-        title = txt(w.title) || 'Séance';
+        title = txt(w.title) || '—';
       let sv = 0,
         sn = 0;
       const perEx = new Map();
@@ -57,7 +60,7 @@ window.HEVY = (function () {
           sn++;
         });
         const k = txt(e.exercise_template_id || e.title);
-        if (!perEx.has(k)) perEx.set(k, { title: txt(e.title) || 'Exercice', sets: [] });
+        if (!perEx.has(k)) perEx.set(k, { title: txt(e.title) || '—', sets: [] });
         perEx.get(k).sets.push(...sets);
       });
       if (!sn) return; /* séance sans charge (cardio…) : ignorée */
@@ -133,9 +136,8 @@ window.HEVY = (function () {
       await new Promise((r) => setTimeout(r, 2000 * ((tries || 0) + 1)));
       return get(key, path, (tries || 0) + 1);
     }
-    if (res.status === 401 || res.status === 403)
-      throw Object.assign(new Error('Clé API refusée par Hevy.'), { auth: true });
-    if (!res.ok) throw new Error(`Hevy a répondu ${res.status}.`);
+    if (res.status === 401 || res.status === 403) throw fail('auth', { auth: true });
+    if (!res.ok) throw fail('http', { vars: { status: res.status } });
     return res.json();
   }
   /* L'API renvoie au plus 10 séances par page, sans ordre chronologique garanti : on lit tout. */
@@ -169,7 +171,7 @@ window.HEVY = (function () {
   }
   async function sync(onProgress) {
     const key = read(K_KEY);
-    if (!key) throw Object.assign(new Error('Aucune clé API.'), { auth: true });
+    if (!key) throw fail('noKey', { auth: true });
     let unit = 'kg';
     try {
       const u = await get(key, '/user/info');
@@ -178,16 +180,14 @@ window.HEVY = (function () {
       if (e.auth) throw e;
     }
     const data = hevyBuild(await fetchAll(key, onProgress), MIN_SEANCES);
-    if (!data.sess.length) throw new Error('Aucune séance avec charge trouvée sur ce compte.');
+    if (!data.sess.length) throw fail('empty');
     data.at = new Date().toISOString();
     data.unit = unit;
     const st = remembered() ? localStorage : sessionStorage;
     try {
       st.setItem(K_DATA, JSON.stringify(data));
     } catch (e) {
-      throw new Error(
-        'Le navigateur refuse de garder les données (stockage plein ou navigation privée).'
-      );
+      throw fail('storage');
     }
     return data;
   }

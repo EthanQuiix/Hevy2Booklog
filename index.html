@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Carnet de séances</title>
+    <title>Training Log</title>
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src https://api.hevyapp.com; base-uri 'none'; form-action 'none'"
@@ -11,7 +11,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
-      content="Tes statistiques Hevy en clair : progression, records, régularité. Tout se passe dans ton navigateur, aucune donnée collectée."
+      content="Your Hevy stats, made clear: progress, personal records, consistency. Everything runs in your browser; no data is collected."
     />
     <link rel="stylesheet" href="css/fonts.css" />
     <link rel="stylesheet" href="css/style.css" />
@@ -21,30 +21,34 @@
       <header class="top">
         <div>
           <div class="eyebrow" id="period"></div>
-          <h1>
-            Carnet de
-            <span>séances</span>
+          <h1 data-i18n-html="title.html">
+            Training
+            <span>log</span>
           </h1>
           <div class="sync">
             <button class="btn primary" id="syncBtn" type="button">
               <span class="spin" aria-hidden="true">↻</span>
-              Synchroniser Hevy
+              <span data-i18n="sync.button">Sync Hevy</span>
             </button>
             <button
               class="btn icon"
               id="keyBtn"
               type="button"
-              aria-label="Clé API Hevy"
-              title="Clé API Hevy"
+              data-i18n-attr="aria-label:sync.key;title:sync.key"
             >
               ⚙
             </button>
-            <div class="seg" id="unit" role="group" aria-label="Unité de poids">
+            <div class="seg" id="unit" role="group" data-i18n-attr="aria-label:sync.unit">
               <button data-u="kg" type="button">kg</button>
               <button data-u="lb" type="button">lb</button>
             </div>
+            <select
+              class="langsel"
+              id="lang"
+              data-i18n-attr="aria-label:sync.lang;title:sync.lang"
+            ></select>
             <span class="note" id="syncMsg" role="status" aria-live="polite"></span>
-            <a class="howto" href="#vie-privee">Tes données restent chez toi →</a>
+            <a class="howto" href="#privacy" data-i18n="sync.privacyLink"></a>
           </div>
         </div>
         <div class="stats" id="stats"></div>
@@ -52,45 +56,49 @@
 
       <section class="panel">
         <div class="panel-h">
-          <h2>Régularité</h2>
+          <h2 data-i18n="cal.title"></h2>
           <div class="legend">
-            <span>moins</span>
+            <span data-i18n="cal.less"></span>
             <i style="background: var(--surface2)"></i>
             <i style="background: color-mix(in srgb, var(--accent) 30%, var(--surface2))"></i>
             <i style="background: color-mix(in srgb, var(--accent) 55%, var(--surface2))"></i>
             <i style="background: color-mix(in srgb, var(--accent) 80%, var(--surface2))"></i>
             <i style="background: var(--accent)"></i>
-            <span>plus de tonnage</span>
+            <span data-i18n="cal.more"></span>
           </div>
         </div>
         <div class="cal-scroll">
-          <svg id="cal" role="img" aria-label="Calendrier des séances par jour"></svg>
+          <svg id="cal" role="img" data-i18n-attr="aria-label:cal.aria"></svg>
         </div>
       </section>
 
       <section class="lab">
         <aside class="panel side">
           <div class="eyebrow">
-            Exercices ·
+            <span data-i18n="list.title"></span>
+            ·
             <span id="nex"></span>
           </div>
           <input
             class="search"
             id="q"
             type="search"
-            placeholder="Rechercher un exercice"
-            aria-label="Rechercher un exercice"
+            data-i18n-attr="placeholder:list.search;aria-label:list.search"
           />
           <div class="sortbar">
-            <select id="sort" aria-label="Trier les exercices">
-              <option value="freq">Plus pratiqués</option>
-              <option value="prog">Progression (%)</option>
-              <option value="best">Record (kg)</option>
-              <option value="vol">Volume total</option>
-              <option value="recent">Dernière séance</option>
-              <option value="name">Nom (A–Z)</option>
+            <select id="sort" data-i18n-attr="aria-label:list.sortAria">
+              <option value="freq" data-i18n="sort.freq"></option>
+              <option value="prog" data-i18n="sort.prog"></option>
+              <option value="best" data-i18n="sort.best"></option>
+              <option value="vol" data-i18n="sort.vol"></option>
+              <option value="recent" data-i18n="sort.recent"></option>
+              <option value="name" data-i18n="sort.name"></option>
             </select>
-            <button id="dir" type="button" aria-label="Inverser l'ordre" title="Inverser l'ordre">
+            <button
+              id="dir"
+              type="button"
+              data-i18n-attr="aria-label:list.reverse;title:list.reverse"
+            >
               ↓
             </button>
           </div>
@@ -103,16 +111,16 @@
 
           <div class="panel">
             <div class="controls">
-              <div class="seg" id="metric" role="group" aria-label="Mesure">
-                <button data-m="e" aria-pressed="true">1RM estimé</button>
-                <button data-m="w" aria-pressed="false">Charge max</button>
-                <button data-m="v" aria-pressed="false">Volume</button>
-                <button data-m="p" aria-pressed="false">RPE</button>
+              <div class="seg" id="metric" role="group" data-i18n-attr="aria-label:metric.aria">
+                <button data-m="e" aria-pressed="true" data-i18n="metric.e"></button>
+                <button data-m="w" aria-pressed="false" data-i18n="metric.w"></button>
+                <button data-m="v" aria-pressed="false" data-i18n="metric.v"></button>
+                <button data-m="p" aria-pressed="false" data-i18n="metric.p"></button>
               </div>
-              <div class="seg" id="range" role="group" aria-label="Période">
-                <button data-r="0" aria-pressed="true">Tout</button>
-                <button data-r="180" aria-pressed="false">6 mois</button>
-                <button data-r="90" aria-pressed="false">3 mois</button>
+              <div class="seg" id="range" role="group" data-i18n-attr="aria-label:range.aria">
+                <button data-r="0" aria-pressed="true" data-i18n="range.all"></button>
+                <button data-r="180" aria-pressed="false" data-i18n="range.6m"></button>
+                <button data-r="90" aria-pressed="false" data-i18n="range.3m"></button>
               </div>
             </div>
             <div class="chart-box" style="margin-top: 14px">
@@ -124,8 +132,8 @@
 
           <div class="panel">
             <div class="panel-h">
-              <h3 style="font-size: 22px; text-transform: uppercase">Dernières séances</h3>
-              <span class="note">séries de travail · en bleu : la plus lourde</span>
+              <h3 style="font-size: 22px; text-transform: uppercase" data-i18n="hist.title"></h3>
+              <span class="note" data-i18n="hist.note"></span>
             </div>
             <div class="hist" id="hist"></div>
           </div>
@@ -134,78 +142,39 @@
 
       <section class="panel">
         <div class="panel-h">
-          <h2>Progression par exercice</h2>
+          <h2 data-i18n="rank.title"></h2>
           <div class="rank-tools">
-            <div class="seg" id="rsort" role="group" aria-label="Trier le classement">
-              <button data-k="desc" aria-pressed="true">Plus forte hausse</button>
-              <button data-k="asc" aria-pressed="false">Plus faible</button>
-              <button data-k="freq" aria-pressed="false">Plus pratiqués</button>
-              <button data-k="name" aria-pressed="false">A–Z</button>
+            <div class="seg" id="rsort" role="group" data-i18n-attr="aria-label:rank.aria">
+              <button data-k="desc" aria-pressed="true" data-i18n="rank.desc"></button>
+              <button data-k="asc" aria-pressed="false" data-i18n="rank.asc"></button>
+              <button data-k="freq" aria-pressed="false" data-i18n="rank.freq"></button>
+              <button data-k="name" aria-pressed="false" data-i18n="rank.name"></button>
             </div>
           </div>
         </div>
-        <div class="note" style="margin: -4px 0 12px">
-          évolution du 1RM estimé (3 premières vs 3 dernières séances) · exercices avec 12 séances
-          ou plus
-        </div>
+        <div class="note" style="margin: -4px 0 12px" data-i18n="rank.note"></div>
         <div class="rank" id="rank"></div>
       </section>
 
-      <section class="panel privacy" id="vie-privee">
-        <h2>Tes données restent chez toi</h2>
+      <section class="panel privacy" id="privacy">
+        <h2 data-i18n="privacy.title"></h2>
         <ul>
-          <li>
-            <b>Tout se passe dans ton navigateur.</b>
-            Pas de serveur, pas de compte, pas de cookies, pas de statistiques de visite.
-          </li>
-          <li>
-            <b>Un seul site contacté : api.hevyapp.com</b>
-            , pour lire tes séances avec ta clé. Le navigateur bloque toute autre connexion (règle
-            Content-Security-Policy, visible dans le code source).
-          </li>
-          <li>
-            <b>Ta clé et tes séances restent sur cet appareil</b>
-            , effacées à la fermeture de l'onglet sauf si tu coches « Se souvenir ». Le bouton ⚙ → «
-            Tout effacer » les supprime.
-          </li>
-          <li>
-            <b>La page ne fait que lire.</b>
-            La clé Hevy permet aussi de modifier un compte : par prudence, tu peux la régénérer dans
-            Hevy après usage.
-          </li>
-          <li>
-            <b>Code ouvert</b>
-            sur
-            <a
-              href="https://github.com/EthanQuiix/carnet-seances"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub
-            </a>
-            : tu peux le relire, ou le télécharger et l'utiliser chez toi.
-          </li>
-          <li>
-            Comme pour tout site, l'hébergeur (GitHub Pages) voit passer les adresses IP des
-            visiteurs ; l'auteur de la page n'y a pas accès.
-          </li>
+          <li data-i18n-html="privacy.1"></li>
+          <li data-i18n-html="privacy.2"></li>
+          <li data-i18n-html="privacy.3"></li>
+          <li data-i18n-html="privacy.4"></li>
+          <li data-i18n-html="privacy.5"></li>
+          <li data-i18n-html="privacy.6"></li>
         </ul>
       </section>
 
-      <div class="foot">
-        Outil non officiel, sans lien avec Hevy. 1RM estimé avec la formule d'Epley (poids × (1 +
-        reps / 30)), séries de 1 à 12 reps. Échauffements exclus. Ces valeurs sont des estimations,
-        pas des maxima testés.
-      </div>
+      <div class="foot" data-i18n="foot"></div>
     </div>
 
     <dialog class="key" id="keyDlg">
       <form method="dialog" id="keyForm">
-        <h3>Clé API Hevy</h3>
-        <p>
-          Dans l'appli Hevy (abonnement Pro requis) : Paramètres → Developer. La clé ne quitte ton
-          appareil que pour être envoyée à api.hevyapp.com.
-        </p>
+        <h3 data-i18n="key.title"></h3>
+        <p data-i18n="key.where"></p>
         <input
           class="search"
           id="keyIn"
@@ -213,28 +182,23 @@
           autocomplete="off"
           spellcheck="false"
           placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-          aria-label="Clé API Hevy"
+          data-i18n-attr="aria-label:key.title"
           required
         />
         <label class="remember">
           <input type="checkbox" id="keyRemember" />
-          Se souvenir de la clé et des séances sur cet appareil
+          <span data-i18n="key.remember"></span>
         </label>
-        <p class="warn">
-          Sans cette case, tout est effacé à la fermeture de l'onglet. La clé Hevy permet aussi de
-          modifier ton compte : cette page ne fait que lire, mais tu peux régénérer ta clé dans Hevy
-          après usage.
-        </p>
+        <p class="warn" data-i18n="key.warn"></p>
         <div class="acts">
-          <button class="btn forget" id="keyForget" type="button" value="forget">
-            Tout effacer
-          </button>
-          <button class="btn" type="button" value="cancel" id="keyCancel">Annuler</button>
-          <button class="btn primary" type="submit" value="ok">Enregistrer et synchroniser</button>
+          <button class="btn forget" id="keyForget" type="button" data-i18n="key.forget"></button>
+          <button class="btn" type="button" id="keyCancel" data-i18n="key.cancel"></button>
+          <button class="btn primary" type="submit" data-i18n="key.save"></button>
         </div>
       </form>
     </dialog>
 
+    <script src="js/i18n.js"></script>
     <script src="js/hevy.js"></script>
     <script src="js/demo.js"></script>
     <script src="js/app.js"></script>

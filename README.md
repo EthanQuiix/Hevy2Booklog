@@ -1,82 +1,88 @@
-<h1 align="center">Carnet de séances</h1>
+<h1 align="center">Training Log for Hevy</h1>
 
 <p align="center">
-  <b>Tes statistiques Hevy en clair : progression, records et régularité.</b><br>
-  Tout est calculé dans ton navigateur. Aucune donnée n'est collectée.
+  <b>Your Hevy stats, made clear: progress, personal records and consistency.</b><br>
+  Everything is computed in your browser. No data is collected.
 </p>
 
 <p align="center">
-  <a href="https://ethanquiix.github.io/carnet-seances/"><b>Ouvrir le carnet →</b></a>
+  <a href="https://ethanquiix.github.io/carnet-seances/"><b>Open the log →</b></a>
+  &nbsp;·&nbsp;
+  <a href="README.fr.md">Français</a>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/apercu-sombre.png">
-    <img src="docs/apercu-clair.png" alt="Aperçu du carnet : chiffres clés, calendrier de régularité, liste des exercices et courbe de progression" width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.png">
+    <img src="docs/preview-light.png" alt="Preview of the log: key numbers, consistency calendar, exercise list and progress chart" width="900">
   </picture>
 </p>
 
-> Outil non officiel, sans lien avec Hevy. La synchronisation utilise l'API publique de Hevy, réservée aux abonnés **Hevy Pro**.
+> Unofficial tool, not affiliated with Hevy. Syncing uses Hevy's public API, which is available to **Hevy Pro** subscribers.
 
 ---
 
-## Ce que tu y trouves
+## What you get
 
 | | |
 |---|---|
-| **Chiffres clés** | séances, tonnage total, séries, heures, fréquence par semaine |
-| **Régularité** | un calendrier de toutes tes séances, coloré selon le tonnage |
-| **Progression par exercice** | 1RM estimé, charge max, volume ou RPE dans le temps, avec moyenne glissante et records |
-| **Dernières séances** | le détail des séries, la plus lourde mise en avant |
-| **Classement** | les exercices qui progressent le plus, et ceux qui stagnent |
-| **kg ou lb** | l'unité de ton profil Hevy, modifiable en un clic |
-| **Clair ou sombre** | selon les réglages de ton appareil, sur ordinateur comme sur mobile |
+| **Key numbers** | workouts, total volume lifted, sets, hours, workouts per week |
+| **Consistency** | a calendar of every workout, shaded by volume |
+| **Progress per exercise** | estimated 1RM, max weight, volume or RPE over time, with a moving average and records |
+| **Recent workouts** | every set, with the heaviest one highlighted |
+| **Ranking** | the exercises improving the most, and the ones that stall |
+| **kg or lb** | the unit from your Hevy profile (pounds by default in the US), switchable in one click |
+| **6 languages** | English, French, Spanish, German, Italian and Portuguese, picked from your browser; dates and numbers in your regional format |
+| **Light or dark** | follows your device settings, on desktop and mobile |
 
-## Utilisation
+## How to use it
 
-1. **Ouvre le carnet.** Sans clé, il affiche une démo avec des séances fictives.
-2. **Récupère ta clé API** dans l'appli Hevy : *Paramètres → Developer*.
-3. **Clique sur « Synchroniser Hevy »** et colle ta clé. En quelques secondes, le carnet affiche tes propres séances.
+1. **Open the log.** Without a key, it shows a demo with made-up workouts.
+2. **Get your API key** in the Hevy app: *Settings → Developer*.
+3. **Click “Sync Hevy”** and paste your key. A few seconds later, the log shows your own workouts.
 
-Pour mettre à jour plus tard, il suffit de cliquer à nouveau sur « Synchroniser Hevy ».
+To update it later, just click “Sync Hevy” again.
 
-## Tes données restent chez toi
+## Your data stays with you
 
-- **Pas de serveur.** La page est un simple fichier statique : pas de compte, pas de cookies, pas de statistiques de visite.
-- **Un seul site contacté : `api.hevyapp.com`**, et seulement en lecture. La règle [`Content-Security-Policy`](index.html) de la page interdit au navigateur toute autre connexion. Même les polices sont hébergées ici, et non chez Google.
-- **La clé et les séances restent sur ton appareil.** Par défaut, elles sont effacées à la fermeture de l'onglet. Coche « Se souvenir » pour les garder ; « Tout effacer » (bouton ⚙) les supprime.
-- **Bon à savoir :** une clé Hevy permet aussi de *modifier* un compte. Ce carnet ne fait que lire, mais tu peux régénérer ta clé dans Hevy après usage.
-- Comme pour tout site, l'hébergeur (GitHub Pages) voit passer les adresses IP des visiteurs. L'auteur du carnet n'y a pas accès.
+- **No server.** The page is a plain static file: no account, no cookies, no analytics.
+- **One site contacted: `api.hevyapp.com`**, read-only. The page's [`Content-Security-Policy`](index.html) rule stops the browser from connecting anywhere else. Even the fonts are hosted here, not on Google.
+- **Your key and workouts stay on your device.** By default they are cleared when you close the tab. Tick “Remember” to keep them; “Clear everything” (⚙ button) deletes them.
+- **Good to know:** a Hevy key can also *modify* an account. This log only reads, but you can regenerate your key in Hevy afterwards.
+- As with any website, the host (GitHub Pages) sees visitors' IP addresses. The author of the log has no access to them.
 
-Le code est court et sans dépendance : tu peux le relire en quelques minutes pour le vérifier.
+The code is short and has no dependencies: you can read through it in a few minutes to check.
 
-## Héberger sa propre copie
+## Host your own copy
 
-Aucune installation ni étape de build :
+No install, no build step:
 
-- **En local** : télécharge le dépôt (*Code → Download ZIP*) et ouvre `index.html` dans ton navigateur.
-- **En ligne** : fais un fork, puis active GitHub Pages (*Settings → Pages → Deploy from a branch → `main`*).
+- **Locally:** download the repository (*Code → Download ZIP*) and open `index.html` in your browser.
+- **Online:** fork it, then turn on GitHub Pages (*Settings → Pages → Deploy from a branch → `main`*).
 
-## Organisation du code
+## How the code is organised
 
 ```
-index.html        la page (structure et règle de sécurité)
-css/style.css     la mise en forme, thèmes clair et sombre
-css/fonts.css     les polices hébergées localement
-js/hevy.js        lecture de l'API Hevy, conversion des séances, stockage local
-js/app.js         chiffres, calendrier, graphiques (SVG, sans bibliothèque)
-js/demo.js        séances fictives de la démo
-fonts/            Barlow et IBM Plex Mono (licence SIL Open Font License)
-docs/             captures d'écran du README
+index.html        the page (structure and security rule)
+css/style.css     styling, light and dark themes
+css/fonts.css     locally hosted fonts
+js/i18n.js        page text in 6 languages
+js/hevy.js        Hevy API calls, workout conversion, local storage
+js/app.js         numbers, calendar, charts (SVG, no library)
+js/demo.js        made-up workouts for the demo
+fonts/            Barlow and IBM Plex Mono (SIL Open Font License)
+docs/             README screenshots
 ```
 
-## Comment sont faits les calculs
+To add a language, copy the `en` block in `js/i18n.js`, translate it, and add it to `LOCALES` and `NAMES` in the same file. Translation fixes are welcome too. For other languages, your browser's built-in “Translate this page” works.
 
-- **1RM estimé** : formule d'Epley, `poids × (1 + répétitions / 30)`, sur les séries de 1 à 12 répétitions. C'est une estimation, pas un maximum testé.
-- **Progression** : moyenne des 3 dernières séances comparée aux 3 premières.
-- Les **échauffements** et les séries **sans charge** sont exclus.
-- Un exercice apparaît à partir de **8 séances**, ou dès la première pour les petits historiques.
+## How the numbers are computed
 
-## Licence
+- **Estimated 1RM:** Epley formula, `weight × (1 + reps / 30)`, on sets of 1 to 12 reps. It is an estimate, not a tested max.
+- **Progress:** average of the last 3 workouts compared with the first 3.
+- **Warm-up** sets and sets **without weight** are excluded.
+- An exercise shows up once it has **8 workouts**, or from the first one for short histories.
 
-Code sous licence [MIT](LICENSE). Polices sous licence SIL Open Font License (voir [`fonts/`](fonts)).
+## License
+
+Code under the [MIT](LICENSE) license. Fonts under the SIL Open Font License (see [`fonts/`](fonts)).
