@@ -31,8 +31,8 @@
 | **Progress per exercise** | estimated 1RM, max weight, volume or RPE over time, with a moving average and records |
 | **Recent workouts** | every set, with the heaviest one highlighted |
 | **Ranking** | the exercises improving the most, and the ones that stall |
-| **kg or lb** | the unit from your Hevy profile, switchable in one click |
-| **English or French** | follows your browser language, switchable in one click |
+| **kg or lb** | the unit from your Hevy profile (pounds by default in the US), switchable in one click |
+| **6 languages** | English, French, Spanish, German, Italian and Portuguese, picked from your browser; dates and numbers in your regional format |
 | **Light or dark** | follows your device settings, on desktop and mobile |
 
 ## How to use it
@@ -66,7 +66,7 @@ No install, no build step:
 index.html        the page (structure and security rule)
 css/style.css     styling, light and dark themes
 css/fonts.css     locally hosted fonts
-js/i18n.js        French and English text
+js/i18n.js        page text in 6 languages
 js/hevy.js        Hevy API calls, workout conversion, local storage
 js/app.js         numbers, calendar, charts (SVG, no library)
 js/demo.js        made-up workouts for the demo
@@ -74,7 +74,7 @@ fonts/            Barlow and IBM Plex Mono (SIL Open Font License)
 docs/             README screenshots
 ```
 
-To add a language, copy the `en` block in `js/i18n.js`, translate it, add its date format to `LOCALES`, and add a button next to FR / EN in `index.html`.
+To add a language, copy the `en` block in `js/i18n.js`, translate it, and add it to `LOCALES` and `NAMES` in the same file. Translation fixes are welcome too. For other languages, your browser's built-in “Translate this page” works.
 
 ## How the numbers are computed
 

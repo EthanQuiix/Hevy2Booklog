@@ -21,7 +21,7 @@
   const D = CACHED || HEVY.build(DEMO_WORKOUTS(), 8);
   const IS_DEMO = !CACHED;
   /* Unité d'affichage : choix explicite, sinon celle du profil Hevy, sinon kg. Les données sont toujours en kg. */
-  const UNIT = HEVY.getUnit() || (CACHED && CACHED.unit) || 'kg';
+  const UNIT = HEVY.getUnit() || (CACHED && CACHED.unit) || I18N.defaultUnit;
   const BIG = UNIT === 'lb' ? { u: 'k lb', l: tr('stats.klb') } : { u: 't', l: tr('stats.tonnes') };
   if (UNIT === 'lb') {
     const F = 2.20462262,
@@ -57,18 +57,34 @@
   const fmtS = (d) =>
     new Date(d + 'T12:00:00').toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
   const fmtM = (d) => new Date(d).toLocaleDateString(LOC, { month: 'short', year: '2-digit' });
-  /* Matériel entre parenthèses dans le nom Hevy (« Squat (Barbell) », « Squat (Barre) ») */
+  /* Matériel entre parenthèses dans le nom Hevy (« Squat (Barbell) », « Squat (Barre) »…), traduit dans la langue de la page */
   const EQ = {
-    barbell: 'barbell',
-    barre: 'barbell',
+    /* en */ barbell: 'barbell',
     dumbbell: 'dumbbell',
-    haltère: 'dumbbell',
-    haltères: 'dumbbell',
     cable: 'cable',
-    poulie: 'cable',
     machine: 'machine',
     weighted: 'weighted',
+    /* fr */ barre: 'barbell',
+    haltère: 'dumbbell',
+    haltères: 'dumbbell',
+    poulie: 'cable',
     lesté: 'weighted',
+    /* es / pt */ barra: 'barbell',
+    mancuerna: 'dumbbell',
+    polea: 'cable',
+    máquina: 'machine',
+    halter: 'dumbbell',
+    polia: 'cable',
+    /* de */ langhantel: 'barbell',
+    kurzhantel: 'dumbbell',
+    kabelzug: 'cable',
+    kabel: 'cable',
+    maschine: 'machine',
+    /* it */ bilanciere: 'barbell',
+    manubrio: 'dumbbell',
+    manubri: 'dumbbell',
+    cavo: 'cable',
+    macchina: 'machine',
   };
   function split(name) {
     const m = name.match(/^(.*?)\s*\((.*?)\)\s*$/);
@@ -594,14 +610,18 @@
       );
     } else say(tr('sync.demo'));
     /* langue */
-    document.querySelectorAll('#lang button').forEach((b) => {
-      b.setAttribute('aria-pressed', b.dataset.l === I18N.lang);
-      b.addEventListener('click', () => {
-        if (b.dataset.l !== I18N.lang) {
-          I18N.setLang(b.dataset.l);
-          location.reload();
-        }
-      });
+    const langSel = el('lang');
+    Object.entries(I18N.names).forEach(([code, label]) => {
+      const o = document.createElement('option');
+      o.value = code;
+      o.lang = code;
+      o.textContent = label;
+      o.selected = code === I18N.lang;
+      langSel.append(o);
+    });
+    langSel.addEventListener('change', () => {
+      I18N.setLang(langSel.value);
+      location.reload();
     });
     /* unité */
     document.querySelectorAll('#unit button').forEach((b) => {

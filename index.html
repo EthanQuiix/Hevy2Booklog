@@ -42,10 +42,11 @@
               <button data-u="kg" type="button">kg</button>
               <button data-u="lb" type="button">lb</button>
             </div>
-            <div class="seg" id="lang" role="group" data-i18n-attr="aria-label:sync.lang">
-              <button data-l="fr" type="button" lang="fr">FR</button>
-              <button data-l="en" type="button" lang="en">EN</button>
-            </div>
+            <select
+              class="langsel"
+              id="lang"
+              data-i18n-attr="aria-label:sync.lang;title:sync.lang"
+            ></select>
             <span class="note" id="syncMsg" role="status" aria-live="polite"></span>
             <a class="howto" href="#privacy" data-i18n="sync.privacyLink"></a>
           </div>

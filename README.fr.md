@@ -31,8 +31,8 @@
 | **Progression par exercice** | 1RM estimé, charge max, volume ou RPE dans le temps, avec moyenne glissante et records |
 | **Dernières séances** | le détail des séries, la plus lourde mise en avant |
 | **Classement** | les exercices qui progressent le plus, et ceux qui stagnent |
-| **kg ou lb** | l'unité de ton profil Hevy, modifiable en un clic |
-| **Français ou anglais** | selon la langue de ton navigateur, modifiable en un clic |
+| **kg ou lb** | l'unité de ton profil Hevy (livres par défaut aux États-Unis), modifiable en un clic |
+| **6 langues** | français, anglais, espagnol, allemand, italien et portugais, selon ton navigateur ; dates et nombres au format de ta région |
 | **Clair ou sombre** | selon les réglages de ton appareil, sur ordinateur comme sur mobile |
 
 ## Utilisation
@@ -66,7 +66,7 @@ Aucune installation ni étape de build :
 index.html        la page (structure et règle de sécurité)
 css/style.css     la mise en forme, thèmes clair et sombre
 css/fonts.css     les polices hébergées localement
-js/i18n.js        textes en français et en anglais
+js/i18n.js        textes de la page en 6 langues
 js/hevy.js        lecture de l'API Hevy, conversion des séances, stockage local
 js/app.js         chiffres, calendrier, graphiques (SVG, sans bibliothèque)
 js/demo.js        séances fictives de la démo

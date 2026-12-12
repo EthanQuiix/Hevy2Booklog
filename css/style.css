@@ -110,6 +110,20 @@ h1 span {
   gap: 8px 10px;
   margin-top: 14px;
 }
+.langsel {
+  border: 1px solid var(--line);
+  background: var(--surface2);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  font-size: 13.5px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.langsel:hover {
+  border-color: var(--accent);
+}
 .btn {
   display: inline-flex;
   align-items: center;
