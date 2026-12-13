@@ -635,7 +635,7 @@ dialog.key a,
   border-radius: 6px;
   padding: 3px 7px;
 }
-.chip.top {
+.chip.hi {
   background: var(--accent-soft);
   color: var(--accent);
   font-weight: 500;
@@ -967,6 +967,255 @@ a.btn {
   text-decoration: none;
 }
 
+/* Onglets et réglages de méthode */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: -10px;
+}
+.tabbar {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.tabbar button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--f-display);
+  font-size: 22px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  padding: 10px 14px 12px;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+.tabbar button:hover {
+  color: var(--ink);
+}
+.tabbar button[aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+.method {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding-bottom: 8px;
+}
+.method label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--f-data);
+  font-size: 11.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.method select {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.view[hidden] {
+  display: none;
+}
+
+/* Verdicts de progression */
+.vd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-family: var(--f-data);
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--surface2);
+  color: var(--muted);
+  flex: none;
+}
+.vd.up {
+  background: color-mix(in srgb, var(--good) 18%, var(--surface));
+  color: var(--good);
+}
+.vd.down {
+  background: color-mix(in srgb, var(--bad) 16%, var(--surface));
+  color: var(--bad);
+}
+.vd.deload,
+.vd.first,
+.vd.ctx,
+.vd.gap {
+  background: transparent;
+  border: 1px dashed var(--line);
+}
+.strip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.strip.big .vd {
+  width: 26px;
+  height: 26px;
+  font-size: 15px;
+}
+.stt {
+  display: inline-block;
+  font-family: var(--f-data);
+  font-size: 11.5px;
+  font-weight: 500;
+  border-radius: 99px;
+  padding: 2px 9px;
+  background: var(--surface2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.stt.progress {
+  background: color-mix(in srgb, var(--good) 16%, var(--surface));
+  color: var(--good);
+}
+.stt.stall {
+  background: color-mix(in srgb, var(--pr) 16%, var(--surface));
+  color: var(--pr);
+}
+.stt.regress,
+.stt.dip {
+  background: color-mix(in srgb, var(--bad) 14%, var(--surface));
+  color: var(--bad);
+}
+.st .stt {
+  justify-self: start;
+}
+.st .strip {
+  margin: 2px 0;
+}
+
+/* Onglet Routines et séances */
+#rtKpis {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.rt-list .item {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.rt-list .grp {
+  font-family: var(--f-data);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding: 14px 10px 4px;
+}
+.rt-list .grp:first-child {
+  padding-top: 4px;
+}
+.sess-pick {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.sp {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 6px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.sp b {
+  font-family: var(--f-data);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sp small {
+  font-family: var(--f-data);
+  font-size: 11px;
+  color: var(--muted);
+}
+.sp:hover {
+  border-color: var(--accent);
+}
+.sp[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.rt-ex {
+  display: grid;
+}
+.rx {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.1fr) minmax(0, 1.4fr) minmax(0, 1.4fr) auto;
+  gap: 10px 14px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.rx:first-child {
+  border-top: 0;
+}
+.rx-nm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+  min-width: 0;
+}
+.rx-nm b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.rx-nm:hover b {
+  color: var(--accent);
+}
+.rx-nm small {
+  font-family: var(--f-data);
+  font-size: 11px;
+  color: var(--muted);
+}
+.chip i {
+  font-style: normal;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.rx-v {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.rx-h {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
 .foot {
   font-family: var(--f-data);
   font-size: 11.5px;
@@ -977,6 +1226,17 @@ a.btn {
   .lab,
   .duo {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .rx {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rx .chips,
+  .rx-v {
+    grid-column: 1 / -1;
+  }
+  .tabbar button {
+    font-size: 18px;
+    padding: 8px 10px 10px;
   }
   .tgs {
     grid-template-columns: repeat(3, minmax(0, 1fr));

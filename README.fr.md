@@ -36,7 +36,9 @@
 | **Charges cibles** | la charge à prendre pour 1, 3, 5, 8, 10 ou 12 répétitions, d’après ton niveau actuel |
 | **Dernières séances** | le détail des séries, la plus lourde mise en avant |
 | **Classement** | les exercices qui progressent le plus, et ceux qui stagnent |
-| **Exercices qui stagnent** | pas de nouveau record depuis 6 semaines ou plus, avec une piste pour relancer |
+| **Routines et séances** | tes programmes (dossiers Hevy) et routines ; chaque séance comparée à la précédente de la même routine, exercice par exercice (↑ = ↓ avec la raison), et le taux de réussite de chaque routine |
+| **Ta méthode** | automatique, surcharge progressive, double progression ou autorégulation au RPE : elle décide de ce qui compte comme un progrès |
+| **Exercices qui stagnent** | pas de progrès pendant 2 à 5 séances comparables d’affilée (au choix), semaines allégées et reprises mises de côté |
 | **Bilan à partager** | une image « mon année à la salle » à télécharger et publier, créée dans ton navigateur |
 | **Export CSV** | toutes tes séries dans un fichier pour tableur |
 | **Appli installable** | à ajouter à l’écran d’accueil ; marche hors ligne une fois synchronisée |
@@ -81,6 +83,9 @@ js/i18n.js        textes de la page en 6 langues
 js/hevy.js        lecture de l'API Hevy, conversion des séances, stockage local
 js/app.js         chiffres, calendrier, fiche exercice, graphiques (SVG, sans bibliothèque)
 js/insights.js    volume par semaine, séries par muscle, records, stagnation
+js/progress.js    comparaison séance après séance et méthodes
+js/routines.js    onglet Routines et séances
+js/views.js       onglets et réglages de méthode
 js/share.js       image du bilan et export CSV
 js/demo.js        séances fictives de la démo
 sw.js             fonctionnement hors ligne de l’appli installable
@@ -97,7 +102,10 @@ docs/             captures d'écran du README
 - Un exercice apparaît à partir de **8 séances**, ou dès la première pour les petits historiques.
 - **Séries par muscle :** chaque série de travail compte 1 pour le muscle principal de l’exercice et ½ pour chaque muscle secondaire (groupes musculaires fournis par Hevy), en moyenne sur les 4 dernières semaines.
 - **Records :** un nouveau meilleur 1RM estimé ou une nouvelle charge max, après les 3 premières séances d’un exercice.
-- **Stagnation :** exercice fait dans les 3 dernières semaines, au moins 10 séances, et pas de nouveau record de 1RM estimé depuis 6 semaines et 4 séances.
+- **Séance après séance :** dans l’onglet Routines, chaque exercice est comparé à la séance précédente de la même routine ; dans l’onglet Exercices, à la séance précédente de fourchette de répétitions proche (±3 reps), toutes routines confondues.
+- **Progrès** selon ta méthode : plus de charge (toutes), plus de répétitions à la même charge (double progression, RPE, automatique), le même travail avec un RPE plus bas (RPE, automatique), une série de plus (automatique).
+- **Mis de côté :** les séances allégées (la plupart des exercices plus légers d’au moins 8 %, ou charge −10 % et volume −25 %), et la première séance après plus de 4 semaines de pause, qui devient la nouvelle référence.
+- **Stagne / recule :** N séances comparables d’affilée sans progrès (N de 2 à 5, 3 par défaut) ; « recule » si au moins la moitié sont en baisse.
 - **Charges cibles :** formule d’Epley à l’envers, `1RM / (1 + répétitions / 30)`, à partir de la moyenne de tes 3 dernières séances.
 
 ## Licence

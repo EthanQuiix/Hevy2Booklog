@@ -16,7 +16,8 @@ window.HEVY = (function () {
 
   /* Convertit les séances Hevy (format de l'API) en données de la page.
      extra.templates : modèles d'exercices Hevy (groupes musculaires, matériel)
-     extra.bw : mesures de poids de corps Hevy ({ date, weight_kg }) */
+     extra.bw : mesures de poids de corps Hevy ({ date, weight_kg })
+     extra.routines, extra.folders : routines Hevy et leurs dossiers (les « programmes ») */
   function hevyBuild(workouts, extra) {
     extra = extra || {};
     const pad = (n) => String(n).padStart(2, '0');
@@ -72,9 +73,13 @@ window.HEVY = (function () {
             Math.floor(new Date(w.end_time) / 6e4) - Math.floor(new Date(w.start_time) / 6e4)
           )
         : 0;
-      sess.push({ d, t: title, v: rnd(sv), n: sn, m });
+      /* routine d'origine (sinon le titre de la séance) : sert à comparer ce qui est comparable */
+      const rk = w.routine_id ? 'r:' + txt(w.routine_id) : 't:' + title;
+      sess.push({ d, t: title, v: rnd(sv), n: sn, m, rk, xk: [...perEx.keys()] });
+      const si = sess.length - 1;
       perEx.forEach((x, k) => {
-        const s = x.sets.map((z) => [Math.round(z.w * 100) / 100, z.r]);
+        /* séries de travail : [charge, répétitions, RPE ou null] */
+        const s = x.sets.map((z) => [Math.round(z.w * 100) / 100, z.r, z.p]);
         const w0 = Math.max(...s.map((z) => z[0]));
         const es = s.filter((z) => z[1] >= 1 && z[1] <= 12).map((z) => z[0] * (1 + z[1] / 30));
         const rp = x.sets.map((z) => z.p).filter((v) => v != null);
@@ -88,6 +93,7 @@ window.HEVY = (function () {
           p: rp.length ? r1(rp.reduce((a, b) => a + b, 0) / rp.length) : null,
           s,
           t: title,
+          i: si,
         };
         if (!byEx.has(k)) byEx.set(k, { title: x.title, tpl: k, rows: [] });
         const B = byEx.get(k);
@@ -99,10 +105,12 @@ window.HEVY = (function () {
     const ex = {},
       meta = {},
       tpls = extra.templates || {};
-    byEx.forEach((B) => {
+    const tplName = {};
+    byEx.forEach((B, k) => {
       let name = B.title;
       while (ex[name]) name += ' ';
       ex[name] = B.rows;
+      tplName[k] = name;
       const T = tpls[B.tpl];
       if (T)
         meta[name] = {
@@ -116,7 +124,32 @@ window.HEVY = (function () {
       .filter((b) => b && b.date && num(b.weight_kg) > 0)
       .map((b) => [String(b.date).slice(0, 10), num(b.weight_kg)])
       .sort((a, b) => (a[0] < b[0] ? -1 : 1));
-    return { ex, sess, meta, bw };
+    /* exercices de chaque séance, dans l'ordre */
+    sess.forEach((x) => {
+      x.x = x.xk.map((k) => tplName[k]);
+      delete x.xk;
+    });
+    /* routines : nom (celui de Hevy, sinon le titre de la dernière séance) et programme (dossier Hevy) */
+    const rts = extra.routines || {},
+      fds = extra.folders || {},
+      routines = {};
+    sess.forEach((x) => {
+      const R = rts[x.rk.slice(2)];
+      routines[x.rk] = {
+        name: x.rk[0] === 'r' && R && R.title ? txt(R.title) : x.t,
+        prog: R && R.folder_id != null && fds[R.folder_id] ? txt(fds[R.folder_id]) : '',
+      };
+    });
+    /* séances sans routine dont le titre est celui d'une routine : rattachées à cette routine */
+    const byName = {};
+    Object.entries(routines).forEach(([k, R]) => k[0] === 'r' && (byName[R.name] = k));
+    sess.forEach((x) => {
+      if (x.rk[0] === 't' && byName[x.t]) {
+        delete routines[x.rk];
+        x.rk = byName[x.t];
+      }
+    });
+    return { ex, sess, meta, bw, routines };
   }
 
   /* Stockage : la clé et les données vont au même endroit, selon le choix « Se souvenir ». */
@@ -191,6 +224,22 @@ window.HEVY = (function () {
     }
     return map;
   }
+  /* Routines et dossiers (programmes), facultatifs : sans eux, les séances sont groupées par titre */
+  async function fetchPaged(key, path, field, size) {
+    const out = [];
+    try {
+      let page = 1,
+        total = 1;
+      do {
+        const r = await get(key, `${path}?page=${page}&pageSize=${size}`);
+        total = r.page_count || 1;
+        out.push(...(r[field] || []));
+      } while (++page <= total && page <= 100);
+    } catch (e) {
+      if (e.auth) throw e;
+    }
+    return out;
+  }
   /* Mesures de poids de corps, facultatives elles aussi */
   async function fetchBodyweight(key) {
     const out = [];
@@ -226,8 +275,17 @@ window.HEVY = (function () {
       if (e.auth) throw e;
     }
     const workouts = await fetchAll(key, onProgress);
-    const [templates, bw] = await Promise.all([fetchTemplates(key), fetchBodyweight(key)]);
-    const data = hevyBuild(workouts, { templates, bw });
+    const [templates, bw, rl, fl] = await Promise.all([
+      fetchTemplates(key),
+      fetchBodyweight(key),
+      fetchPaged(key, '/routines', 'routines', 10),
+      fetchPaged(key, '/routine_folders', 'routine_folders', 10),
+    ]);
+    const routines = {},
+      folders = {};
+    rl.forEach((r) => r && r.id && (routines[r.id] = r));
+    fl.forEach((f) => f && f.id != null && (folders[f.id] = f.title));
+    const data = hevyBuild(workouts, { templates, bw, routines, folders });
     if (!data.sess.length) throw fail('empty');
     data.at = new Date().toISOString();
     data.unit = unit;

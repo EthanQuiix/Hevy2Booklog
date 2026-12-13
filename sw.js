@@ -3,7 +3,7 @@
    Il ne touche qu'aux fichiers du site : les appels à api.hevyapp.com passent sans être interceptés,
    et tes séances restent dans le stockage du navigateur, pas dans ce cache.
    Stratégie : réponse immédiate depuis le cache, puis mise à jour en arrière-plan. */
-const CACHE = 'hevy2booklog-v1';
+const CACHE = 'hevy2booklog-v2';
 const FILES = [
   './',
   './index.html',
@@ -12,9 +12,12 @@ const FILES = [
   './js/i18n.js',
   './js/hevy.js',
   './js/demo.js',
+  './js/progress.js',
   './js/app.js',
   './js/insights.js',
+  './js/routines.js',
   './js/share.js',
+  './js/views.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

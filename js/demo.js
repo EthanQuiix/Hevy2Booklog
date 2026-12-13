@@ -339,7 +339,8 @@ window.DEMO_WORKOUTS = function () {
   let id = 0;
   for (let wk = 0; wk < WEEKS; wk++) {
     const off = wk === 14 || wk === 15 || wk === 31; /* vacances */
-    const deload = wk % 8 === 7; /* semaine plus légère */
+    const deload =
+      wk % 8 === 7 && wk < WEEKS - 2; /* semaine plus légère, jamais en toute fin de démo */
     for (const [title, dow] of DAYS) {
       if (off || rand() < 0.07) continue; /* séance sautée */
       const t0 = new Date(start);
@@ -382,6 +383,7 @@ window.DEMO_WORKOUTS = function () {
       out.push({
         id: 'demo-' + id++,
         title,
+        routine_id: 'demo-' + title,
         start_time: t0.toISOString(),
         end_time: t1.toISOString(),
         exercises,
@@ -437,5 +439,10 @@ window.DEMO_EXTRA = function () {
       weight_kg: Math.round((84 - i * 0.25) * 10) / 10,
     });
   }
-  return { templates, bw };
+  /* routines de la démo, rangées dans un programme (dossier Hevy) */
+  const routines = {};
+  ['Upper A', 'Lower A', 'Upper B', 'Lower B'].forEach(
+    (t) => (routines['demo-' + t] = { id: 'demo-' + t, title: t, folder_id: 1 })
+  );
+  return { templates, bw, routines, folders: { 1: 'Upper / Lower' } };
 };
