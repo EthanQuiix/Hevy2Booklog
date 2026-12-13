@@ -64,148 +64,207 @@
         </div>
       </header>
 
-      <section class="panel">
-        <div class="panel-h">
-          <h2 data-i18n="cal.title"></h2>
-          <div class="legend">
-            <span data-i18n="cal.less"></span>
-            <i style="background: var(--surface2)"></i>
-            <i style="background: color-mix(in srgb, var(--accent) 30%, var(--surface2))"></i>
-            <i style="background: color-mix(in srgb, var(--accent) 55%, var(--surface2))"></i>
-            <i style="background: color-mix(in srgb, var(--accent) 80%, var(--surface2))"></i>
-            <i style="background: var(--accent)"></i>
-            <span data-i18n="cal.more"></span>
-          </div>
+      <nav class="tabs" id="tabs">
+        <div class="tabbar" role="tablist">
+          <button type="button" role="tab" data-tab="overview" data-i18n="tab.overview"></button>
+          <button type="button" role="tab" data-tab="routines" data-i18n="tab.routines"></button>
+          <button type="button" role="tab" data-tab="exercises" data-i18n="tab.exercises"></button>
         </div>
-        <div class="cal-scroll">
-          <svg id="cal" role="img" data-i18n-attr="aria-label:cal.aria"></svg>
+        <div class="method">
+          <label>
+            <span data-i18n="m.label"></span>
+            <select class="langsel" id="methodSel"></select>
+          </label>
+          <label>
+            <span data-i18n="m.stallAfter"></span>
+            <select class="langsel" id="nSel"></select>
+          </label>
         </div>
-      </section>
+      </nav>
 
-      <section class="duo">
-        <div class="panel">
+      <div class="view" id="view-overview">
+        <section class="panel">
           <div class="panel-h">
-            <h2 data-i18n="trend.title"></h2>
-            <span class="note" data-i18n="trend.compare"></span>
-          </div>
-          <div class="compare" id="compare"></div>
-          <div class="weeks" id="weeks"></div>
-          <div class="weeks-axis note" id="weeksAxis"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-h">
-            <h2 data-i18n="pr.title"></h2>
-          </div>
-          <div class="records" id="records"></div>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-h">
-          <h2 data-i18n="muscle.title"></h2>
-        </div>
-        <div class="note" style="margin: -4px 0 12px" data-i18n="muscle.note"></div>
-        <div class="muscles" id="muscles"></div>
-      </section>
-
-      <section class="lab">
-        <aside class="panel side">
-          <div class="eyebrow">
-            <span data-i18n="list.title"></span>
-            ·
-            <span id="nex"></span>
-          </div>
-          <input
-            class="search"
-            id="q"
-            type="search"
-            data-i18n-attr="placeholder:list.search;aria-label:list.search"
-          />
-          <div class="sortbar">
-            <select id="sort" data-i18n-attr="aria-label:list.sortAria">
-              <option value="freq" data-i18n="sort.freq"></option>
-              <option value="prog" data-i18n="sort.prog"></option>
-              <option value="best" data-i18n="sort.best"></option>
-              <option value="vol" data-i18n="sort.vol"></option>
-              <option value="recent" data-i18n="sort.recent"></option>
-              <option value="name" data-i18n="sort.name"></option>
-            </select>
-            <button
-              id="dir"
-              type="button"
-              data-i18n-attr="aria-label:list.reverse;title:list.reverse"
-            >
-              ↓
-            </button>
-          </div>
-          <div class="list" id="list"></div>
-        </aside>
-
-        <div class="main">
-          <div class="ex-head" id="exhead"></div>
-          <div class="kpis" id="kpis"></div>
-          <div class="panel targets" id="targets" hidden>
-            <div class="panel-h">
-              <h3 data-i18n="target.title"></h3>
-              <span class="note" id="targetNote"></span>
+            <h2 data-i18n="cal.title"></h2>
+            <div class="legend">
+              <span data-i18n="cal.less"></span>
+              <i style="background: var(--surface2)"></i>
+              <i style="background: color-mix(in srgb, var(--accent) 30%, var(--surface2))"></i>
+              <i style="background: color-mix(in srgb, var(--accent) 55%, var(--surface2))"></i>
+              <i style="background: color-mix(in srgb, var(--accent) 80%, var(--surface2))"></i>
+              <i style="background: var(--accent)"></i>
+              <span data-i18n="cal.more"></span>
             </div>
-            <div class="tgs" id="targetList"></div>
           </div>
-
-          <div class="panel">
-            <div class="controls">
-              <div class="seg" id="metric" role="group" data-i18n-attr="aria-label:metric.aria">
-                <button data-m="e" aria-pressed="true" data-i18n="metric.e"></button>
-                <button data-m="w" aria-pressed="false" data-i18n="metric.w"></button>
-                <button data-m="v" aria-pressed="false" data-i18n="metric.v"></button>
-                <button data-m="p" aria-pressed="false" data-i18n="metric.p"></button>
-              </div>
-              <div class="seg" id="range" role="group" data-i18n-attr="aria-label:range.aria">
-                <button data-r="0" aria-pressed="true" data-i18n="range.all"></button>
-                <button data-r="180" aria-pressed="false" data-i18n="range.6m"></button>
-                <button data-r="90" aria-pressed="false" data-i18n="range.3m"></button>
-              </div>
-            </div>
-            <div class="chart-box" style="margin-top: 14px">
-              <svg id="chart" role="img"></svg>
-              <div class="tip" id="tip" hidden></div>
-            </div>
-            <div class="note" id="chartnote" style="margin-top: 8px"></div>
+          <div class="cal-scroll">
+            <svg id="cal" role="img" data-i18n-attr="aria-label:cal.aria"></svg>
           </div>
+        </section>
 
+        <section class="duo">
           <div class="panel">
             <div class="panel-h">
-              <h3 style="font-size: 22px; text-transform: uppercase" data-i18n="hist.title"></h3>
-              <span class="note" data-i18n="hist.note"></span>
+              <h2 data-i18n="trend.title"></h2>
+              <span class="note" data-i18n="trend.compare"></span>
             </div>
-            <div class="hist" id="hist"></div>
+            <div class="compare" id="compare"></div>
+            <div class="weeks" id="weeks"></div>
+            <div class="weeks-axis note" id="weeksAxis"></div>
           </div>
-        </div>
-      </section>
+          <div class="panel">
+            <div class="panel-h">
+              <h2 data-i18n="pr.title"></h2>
+            </div>
+            <div class="records" id="records"></div>
+          </div>
+        </section>
 
-      <section class="panel">
-        <div class="panel-h">
-          <h2 data-i18n="rank.title"></h2>
-          <div class="rank-tools">
-            <div class="seg" id="rsort" role="group" data-i18n-attr="aria-label:rank.aria">
-              <button data-k="desc" aria-pressed="true" data-i18n="rank.desc"></button>
-              <button data-k="asc" aria-pressed="false" data-i18n="rank.asc"></button>
-              <button data-k="freq" aria-pressed="false" data-i18n="rank.freq"></button>
-              <button data-k="name" aria-pressed="false" data-i18n="rank.name"></button>
+        <section class="panel">
+          <div class="panel-h">
+            <h2 data-i18n="muscle.title"></h2>
+          </div>
+          <div class="note" style="margin: -4px 0 12px" data-i18n="muscle.note"></div>
+          <div class="muscles" id="muscles"></div>
+        </section>
+      </div>
+
+      <div class="view" id="view-routines" hidden>
+        <section class="lab">
+          <aside class="panel side">
+            <div class="eyebrow" data-i18n="rt.list"></div>
+            <div class="list rt-list" id="rtList"></div>
+          </aside>
+          <div class="main">
+            <div class="ex-head" id="rtHead"></div>
+            <div class="panel">
+              <div class="panel-h">
+                <h3 data-i18n="rt.sessions"></h3>
+                <span class="note" id="rtRate"></span>
+              </div>
+              <div class="sess-pick" id="rtPick"></div>
+            </div>
+            <div class="kpis" id="rtKpis"></div>
+            <div class="panel">
+              <div class="panel-h">
+                <h3 data-i18n="rt.exercises"></h3>
+                <span class="note" id="rtScore"></span>
+              </div>
+              <div class="rt-ex" id="rtEx"></div>
+              <div class="note" id="rtLegend" style="margin-top: 12px"></div>
             </div>
           </div>
-        </div>
-        <div class="note" style="margin: -4px 0 12px" data-i18n="rank.note"></div>
-        <div class="rank" id="rank"></div>
-      </section>
+        </section>
+      </div>
 
-      <section class="panel">
-        <div class="panel-h">
-          <h2 data-i18n="stall.title"></h2>
-        </div>
-        <div class="note" style="margin: -4px 0 12px" data-i18n="stall.note"></div>
-        <div class="stalls" id="stalls"></div>
-      </section>
+      <div class="view" id="view-exercises" hidden>
+        <section class="lab">
+          <aside class="panel side">
+            <div class="eyebrow">
+              <span data-i18n="list.title"></span>
+              ·
+              <span id="nex"></span>
+            </div>
+            <input
+              class="search"
+              id="q"
+              type="search"
+              data-i18n-attr="placeholder:list.search;aria-label:list.search"
+            />
+            <div class="sortbar">
+              <select id="sort" data-i18n-attr="aria-label:list.sortAria">
+                <option value="freq" data-i18n="sort.freq"></option>
+                <option value="prog" data-i18n="sort.prog"></option>
+                <option value="best" data-i18n="sort.best"></option>
+                <option value="vol" data-i18n="sort.vol"></option>
+                <option value="recent" data-i18n="sort.recent"></option>
+                <option value="name" data-i18n="sort.name"></option>
+              </select>
+              <button
+                id="dir"
+                type="button"
+                data-i18n-attr="aria-label:list.reverse;title:list.reverse"
+              >
+                ↓
+              </button>
+            </div>
+            <div class="list" id="list"></div>
+          </aside>
+
+          <div class="main">
+            <div class="ex-head" id="exhead"></div>
+            <div class="kpis" id="kpis"></div>
+            <div class="panel targets" id="targets" hidden>
+              <div class="panel-h">
+                <h3 data-i18n="target.title"></h3>
+                <span class="note" id="targetNote"></span>
+              </div>
+              <div class="tgs" id="targetList"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-h">
+                <h3 data-i18n="pg.title"></h3>
+                <span id="exStatus"></span>
+              </div>
+              <div class="note" style="margin: -4px 0 10px" data-i18n="pg.note"></div>
+              <div class="strip big" id="exStrip"></div>
+              <div class="note" id="exWhy" style="margin-top: 8px"></div>
+            </div>
+
+            <div class="panel">
+              <div class="controls">
+                <div class="seg" id="metric" role="group" data-i18n-attr="aria-label:metric.aria">
+                  <button data-m="e" aria-pressed="true" data-i18n="metric.e"></button>
+                  <button data-m="w" aria-pressed="false" data-i18n="metric.w"></button>
+                  <button data-m="v" aria-pressed="false" data-i18n="metric.v"></button>
+                  <button data-m="p" aria-pressed="false" data-i18n="metric.p"></button>
+                </div>
+                <div class="seg" id="range" role="group" data-i18n-attr="aria-label:range.aria">
+                  <button data-r="0" aria-pressed="true" data-i18n="range.all"></button>
+                  <button data-r="180" aria-pressed="false" data-i18n="range.6m"></button>
+                  <button data-r="90" aria-pressed="false" data-i18n="range.3m"></button>
+                </div>
+              </div>
+              <div class="chart-box" style="margin-top: 14px">
+                <svg id="chart" role="img"></svg>
+                <div class="tip" id="tip" hidden></div>
+              </div>
+              <div class="note" id="chartnote" style="margin-top: 8px"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-h">
+                <h3 style="font-size: 22px; text-transform: uppercase" data-i18n="hist.title"></h3>
+                <span class="note" data-i18n="hist.note"></span>
+              </div>
+              <div class="hist" id="hist"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-h">
+            <h2 data-i18n="rank.title"></h2>
+            <div class="rank-tools">
+              <div class="seg" id="rsort" role="group" data-i18n-attr="aria-label:rank.aria">
+                <button data-k="desc" aria-pressed="true" data-i18n="rank.desc"></button>
+                <button data-k="asc" aria-pressed="false" data-i18n="rank.asc"></button>
+                <button data-k="freq" aria-pressed="false" data-i18n="rank.freq"></button>
+                <button data-k="name" aria-pressed="false" data-i18n="rank.name"></button>
+              </div>
+            </div>
+          </div>
+          <div class="note" style="margin: -4px 0 12px" data-i18n="rank.note"></div>
+          <div class="rank" id="rank"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-h">
+            <h2 data-i18n="stall.title"></h2>
+          </div>
+          <div class="note" style="margin: -4px 0 12px" id="stallNote"></div>
+          <div class="stalls" id="stalls"></div>
+        </section>
+      </div>
 
       <section class="panel privacy" id="privacy">
         <h2 data-i18n="privacy.title"></h2>
@@ -262,8 +321,11 @@
     <script src="js/i18n.js"></script>
     <script src="js/hevy.js"></script>
     <script src="js/demo.js"></script>
+    <script src="js/progress.js"></script>
     <script src="js/app.js"></script>
     <script src="js/insights.js"></script>
+    <script src="js/routines.js"></script>
     <script src="js/share.js"></script>
+    <script src="js/views.js"></script>
   </body>
 </html>

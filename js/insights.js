@@ -158,33 +158,25 @@ window.INSIGHTS = (function () {
       : `<div class="note">${tr('pr.none')}</div>`;
   }
 
-  /* ---------- 4. Stagnation : pas de nouveau 1RM estimé depuis 6 semaines, exercice toujours pratiqué ---------- */
+  /* ---------- 4. À surveiller : exercices encore pratiqués qui ne progressent plus
+     depuis N séances comparables, selon la méthode choisie (js/progress.js) ---------- */
   function renderStalls() {
+    el('stallNote').textContent = tr('stall.note', { n: PROGRESS.N });
     const out = [];
     names.forEach((n) => {
       const R = EX[n];
-      if (R.length < 10 || !R.some((r) => r.e != null)) return;
-      const last = R[R.length - 1];
-      if ((REF - dt(last.d)) / DAY > 21) return; /* plus pratiqué récemment */
-      let best = -Infinity,
-        bestIdx = -1;
-      R.forEach((r, i) => {
-        if (r.e != null && r.e > best + 1e-9) {
-          best = r.e;
-          bestIdx = i;
-        }
-      });
-      const days = (dt(last.d) - dt(R[bestIdx].d)) / DAY;
-      const since = R.length - 1 - bestIdx;
-      if (days >= 42 && since >= 4) out.push({ n, d: R[bestIdx].d, since, days });
+      if ((REF - dt(R[R.length - 1].d)) / DAY > 21) return; /* plus pratiqué récemment */
+      const V = PROGRESS.chain(R, { sameRange: true, gapDays: 35 });
+      const st = PROGRESS.status(V);
+      if (st.k === 'stall' || st.k === 'regress') out.push({ n, V, st });
     });
-    out.sort((a, b) => b.days - a.days);
+    out.sort((a, b) => (a.st.k === b.st.k ? b.st.n - a.st.n : a.st.k === 'regress' ? -1 : 1));
     el('stalls').innerHTML = out.length
       ? out
-          .slice(0, 8)
-          .map((x) => {
-            const s = split(x.n);
-            return `<button class="st" type="button" data-n="${esc(x.n)}"><b>${esc(s.base)}</b><small>${s.eq ? esc(s.eq) + ' · ' : ''}${tr('stall.since', { d: fmtD(x.d), n: x.since })}</small></button>`;
+          .map(({ n, V, st }) => {
+            const s = split(n),
+              last = V[V.length - 1];
+            return `<button class="st" type="button" data-n="${esc(n)}"><b>${esc(s.base)}</b>${C.statusHtml(st)}<span class="strip">${C.strip(V, 10)}</span><small>${s.eq ? esc(s.eq) + ' · ' : ''}${esc(fmtD(last.r.d) + ' · ' + last.r.t + ' · ' + C.describe(last))}</small></button>`;
           })
           .join('')
       : `<div class="note">${tr('stall.none')}</div>`;

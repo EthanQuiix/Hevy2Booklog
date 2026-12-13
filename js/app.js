@@ -31,7 +31,7 @@
         r.w = c(r.w);
         r.e = c(r.e);
         r.v = Math.round(r.v * F);
-        r.s = r.s.map((z) => [c(z[0]), z[1]]);
+        r.s = r.s.map((z) => [c(z[0]), z[1], z[2]]);
       })
     );
     D.sess.forEach((x) => {
@@ -43,6 +43,7 @@
   const BW = D.bw || []; /* poids de corps [[date, poids], …] */
   const EX = D.ex,
     SESS = D.sess;
+  PROGRESS.init(EX, SESS);
   /* Les textes viennent de Hevy : on les échappe toujours avant de les insérer dans la page. */
   const esc = (x) =>
     String(x).replace(
@@ -51,6 +52,8 @@
     );
   const fr = new Intl.NumberFormat(LOC, { maximumFractionDigits: 1 });
   const fr0 = new Intl.NumberFormat(LOC, { maximumFractionDigits: 0 });
+  /* charges : jusqu'à 2 décimales (21,25 kg) */
+  const fr2 = new Intl.NumberFormat(LOC, { maximumFractionDigits: 2 });
   const fmtD = (d) =>
     new Date(d + 'T12:00:00').toLocaleDateString(LOC, {
       day: 'numeric',
@@ -215,7 +218,7 @@
           lv = 1 + th.filter((t) => v > t).length;
           if (lv > 4) lv = 4;
         }
-        out += `<rect x="${L + w * (C + G)}" y="${T + d * (C + G)}" width="${C}" height="${C}" rx="3" fill="${fills[lv]}"><title>${fmtD(k)} · ${v ? tr('cal.lifted', { v: fr0.format(v), u: UNIT }) : tr('cal.rest')}</title></rect>`;
+        out += `<rect x="${L + w * (C + G)}" y="${T + d * (C + G)}" width="${C}" height="${C}" rx="3" fill="${fills[lv]}"${v ? ` data-d="${k}" class="day"` : ''}><title>${fmtD(k)} · ${v ? tr('cal.lifted', { v: fr0.format(v), u: UNIT }) : tr('cal.rest')}</title></rect>`;
       }
       const m0 = new Date(start);
       m0.setDate(start.getDate() + w * 7);
@@ -367,6 +370,46 @@
     return b ? `<br>${tr('kpi.relative', { v: fr.format(Math.round((v / b) * 100) / 100) })}` : '';
   }
   /* Charges cibles : charge pour n répétitions d'après le 1RM estimé (formule d'Epley inversée) */
+  /* ---------- Verdicts de progression (js/progress.js) : affichage commun ---------- */
+  const ICON = { up: '↑', same: '=', down: '↓', first: '•', ctx: '•', gap: '•', deload: '◦' };
+  const signed = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + fr.format(Math.abs(x));
+  /* Explication d'un verdict, ex. « +2,5 kg de charge » */
+  function describe(v) {
+    const x = v.x || {};
+    return tr('why.' + v.why, {
+      w: x.dw != null ? fr2.format(x.dw) + ' ' + UNIT : '',
+      r: x.dr != null ? signed(x.dr) : '',
+      p: x.dp != null ? signed(x.dp) : '',
+      n: x.dn != null ? x.dn : x.n,
+    });
+  }
+  /* Frise des derniers verdicts : ↑ ↑ = ↓ … (infobulle : date et explication) */
+  function strip(verdicts, max) {
+    return verdicts
+      .slice(-(max || 12))
+      .map(
+        (v) =>
+          `<span class="vd ${v.k}" title="${esc(fmtD(v.r.d) + ' · ' + describe(v))}">${ICON[v.k]}</span>`
+      )
+      .join('');
+  }
+  /* Étiquette d'état : progresse, stagne depuis n séances… */
+  function statusHtml(st) {
+    return `<span class="stt ${st.k}">${esc(tr('st.' + st.k, { n: st.n }))}</span>`;
+  }
+  /* Panneau « Progression séance après séance » de la fiche exercice */
+  function renderProgress() {
+    const V = PROGRESS.chain(EX[cur], { sameRange: true, gapDays: 35 });
+    const last = V[V.length - 1];
+    el('exStatus').innerHTML = statusHtml(PROGRESS.status(V));
+    el('exStrip').innerHTML = strip(V, 24);
+    el('exWhy').textContent =
+      fmtD(last.r.d) +
+      ' · ' +
+      describe(last) +
+      (last.ref ? ' · ' + tr('why.vs', { d: fmtD(last.ref.d) }) : '');
+  }
+
   function renderTargets(orm) {
     const box = el('targets');
     box.hidden = !orm;
@@ -416,6 +459,7 @@
     );
     el('kpis').innerHTML = k.join('');
     renderTargets(hasE && P.b ? P.b : null);
+    renderProgress();
 
     const eBtn = document.querySelector('#metric [data-m="e"]');
     eBtn.hidden = !hasE;
@@ -428,7 +472,7 @@
       .map((r) => {
         const mx = Math.max(...r.s.map((x) => x[0]));
         const topIdx = r.s.findIndex((x) => x[0] === mx);
-        return `<div class="row"><div class="dt"><em>${fmtD(r.d)}</em>${esc(r.t)}</div><div class="chips">${r.s.map((x, i) => `<span class="chip${i === topIdx ? ' top' : ''}">${fr.format(x[0])} × ${x[1]}</span>`).join('')}</div><div class="rp">${r.p != null ? 'RPE ' + fr.format(r.p) : ''}</div></div>`;
+        return `<div class="row"><div class="dt"><em>${fmtD(r.d)}</em>${esc(r.t)}</div><div class="chips">${r.s.map((x, i) => `<span class="chip${i === topIdx ? ' hi' : ''}">${fr2.format(x[0])} × ${x[1]}</span>`).join('')}</div><div class="rp">${r.p != null ? 'RPE ' + fr.format(r.p) : ''}</div></div>`;
       })
       .join('');
     drawChart();
@@ -759,6 +803,7 @@
     tr,
     fr,
     fr0,
+    fr2,
     fmtD,
     fmtS,
     esc,
@@ -767,6 +812,10 @@
     sum,
     avg,
     bwAt,
+    describe,
+    strip,
+    statusHtml,
+    ICON,
     open: (n) => {
       select(n);
       el('exhead').scrollIntoView({ behavior: 'smooth', block: 'start' });
